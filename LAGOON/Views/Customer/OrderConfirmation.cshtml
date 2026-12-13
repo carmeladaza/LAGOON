@@ -1,0 +1,84 @@
+﻿@model LAGOON.Models.Order
+@{
+    ViewData["Title"] = "Pre-Order Confirmed";
+}
+
+<div class="container py-4" style="max-width: 720px;">
+    <div class="card shadow-sm border-success">
+        <div class="card-body p-4">
+            <div class="text-center mb-4">
+                <span class="badge bg-success px-3 py-2 mb-2">Pre-Order Submitted</span>
+                <h2 class="fw-bold mb-1">Thank you for your pre-order!</h2>
+                <p class="text-muted mb-3">Present this reference number at the stall counter upon pickup.</p>
+
+                <div class="p-3 bg-light border rounded d-inline-block">
+                    <div class="small text-uppercase text-muted fw-semibold">Order Reference Number</div>
+                    <div class="fs-3 fw-bold text-primary font-monospace">@Model.ReferenceNumber</div>
+                </div>
+            </div>
+
+            <div class="row g-2 small mb-3 bg-light p-3 rounded">
+                <div class="col-sm-6">
+                    <span class="text-muted">Stall:</span>
+                    <div class="fw-semibold">@Model.StallName</div>
+                </div>
+                <div class="col-sm-6">
+                    <span class="text-muted">Order Status:</span>
+                    <div><span class="badge bg-warning text-dark">@Model.Status</span></div>
+                </div>
+                <div class="col-sm-6">
+                    <span class="text-muted">Payment Method:</span>
+                    <div class="fw-semibold">@Model.PaymentMethod</div>
+                </div>
+                <div class="col-sm-6">
+                    <span class="text-muted">Submitted At (PHT):</span>
+                    <div class="fw-semibold">@Model.CreatedAt.AddHours(8).ToString("MMM dd, yyyy hh:mm tt")</div>
+                </div>
+            </div>
+
+            <h6 class="fw-bold mb-2">Ordered Items</h6>
+            <div class="table-responsive mb-3">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Product</th>
+                            <th class="text-end">Unit Price</th>
+                            <th class="text-center">Qty</th>
+                            <th class="text-end">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.OrderItems)
+                        {
+                            <tr>
+                                <td>@item.ProductName</td>
+                                <td class="text-end">&#8369;@item.UnitPrice.ToString("N2")</td>
+                                <td class="text-center">@item.Quantity</td>
+                                <td class="text-end fw-semibold">&#8369;@item.Subtotal.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="table-light fw-bold">
+                            <td colspan="3" class="text-end">Total Amount Due upon Pickup:</td>
+                            <td class="text-end text-primary fs-6">&#8369;@Model.TotalAmount.ToString("N2")</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="alert alert-info small mb-4" role="alert">
+                <strong>Reminder:</strong> Payment is <strong>over-the-counter cash upon pickup</strong>. Please prepare the exact amount if possible.
+            </div>
+
+            <div class="d-flex justify-content-between gap-2">
+                <a asp-controller="Customer" asp-action="Stalls" class="btn btn-outline-primary">
+                    &larr; Browse More Stalls
+                </a>
+                <a asp-controller="Customer" asp-action="Menu" asp-route-id="@Model.StallId" class="btn btn-outline-secondary">
+                    Back to @Model.StallName Menu
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
