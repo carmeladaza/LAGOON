@@ -15,7 +15,9 @@
                 </p>
                 <!-- Navigation to main customer features -->
                 <div class="d-flex flex-wrap gap-2">
-                    <a href="#food-stalls" class="btn btn-primary">Browse Menus &amp; Stalls</a>
+                    <a asp-controller="Customer" asp-action="Stalls" class="btn btn-primary">
+                        Browse Stalls
+                    </a>
                     <a asp-controller="Order" asp-action="Track" class="btn btn-outline-primary">Track My Order</a>
                     <a href="#campus-activities" class="btn btn-outline-secondary">Activity Listings</a>
                 </div>
@@ -31,7 +33,6 @@
                 <h2 class="h4 fw-bold mb-0">Featured Food Stalls</h2>
                 <small class="text-muted">Explore available stalls and view their daily menus</small>
             </div>
-            <a asp-controller="Menu" asp-action="Index" class="btn btn-sm btn-outline-primary">View All Menus &rarr;</a>
         </div>
 
         <div class="row g-3">
@@ -45,7 +46,9 @@
                         <p class="card-text text-muted small">Sizzling pork and chicken meals, budget rice bowls, and refreshments.</p>
                     </div>
                     <div class="card-footer bg-transparent border-top-0">
-                        <a asp-controller="Menu" asp-action="Index" class="btn btn-sm btn-primary w-100">Browse Menu</a>
+                        <a asp-controller="Customer" asp-action="Menu" asp-route-id="1" class="btn btn-outline-primary btn-sm">
+                            View Menu
+                        </a>
                     </div>
                 </div>
             </div>
@@ -60,7 +63,9 @@
                         <p class="card-text text-muted small">Iced coffee, pandesal sandwiches, turon, and afternoon snacks.</p>
                     </div>
                     <div class="card-footer bg-transparent border-top-0">
-                        <a asp-controller="Menu" asp-action="Index" class="btn btn-sm btn-primary w-100">Browse Menu</a>
+                        <a asp-controller="Customer" asp-action="Menu" asp-route-id="2" class="btn btn-outline-primary btn-sm">
+                            View Menu
+                        </a>
                     </div>
                 </div>
             </div>
@@ -75,7 +80,9 @@
                         <p class="card-text text-muted small">Steamed siomai, mami noodle soup, and combo platters.</p>
                     </div>
                     <div class="card-footer bg-transparent border-top-0">
-                        <a asp-controller="Menu" asp-action="Index" class="btn btn-sm btn-outline-secondary w-100">View Menu</a>
+                        <a asp-controller="Customer" asp-action="Menu" asp-route-id="3" class="btn btn-outline-secondary btn-sm">
+                            View Menu
+                        </a>
                     </div>
                 </div>
             </div>
