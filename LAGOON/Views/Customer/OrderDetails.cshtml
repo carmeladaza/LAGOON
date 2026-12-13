@@ -1,0 +1,161 @@
+﻿@model LAGOON.Models.Order
+@{
+    ViewData["Title"] = $"Order {Model.ReferenceNumber}";
+    var phTime = Model.CreatedAt.AddHours(8);
+    var status = Model.Status ?? "Pending";
+    bool isCancelled = status.Equals("Cancelled", StringComparison.OrdinalIgnoreCase);
+
+    int currentStep = status.ToLowerInvariant() switch
+    {
+        "pending" => 1,
+        "preparing" => 2,
+        "ready for pickup" => 3,
+        "completed" => 4,
+        _ => 1
+    };
+
+    var steps = new[]
+    {
+        (Step: 1, Title: "Pending", Subtitle: "Pre-order submitted & awaiting stall confirmation"),
+        (Step: 2, Title: "Preparing", Subtitle: "Stall is preparing your food items"),
+        (Step: 3, Title: "Ready for Pickup", Subtitle: "Ready at the stall counter for cash payment & pickup"),
+        (Step: 4, Title: "Completed", Subtitle: "Order picked up and paid")
+    };
+}
+
+<div class="container py-4" style="max-width: 860px;">
+    <div class="mb-3">
+        <a asp-controller="Customer" asp-action="Orders" class="text-decoration-none text-muted small">
+            &larr; Back to My Orders
+        </a>
+    </div>
+
+    <!-- HEADER CARD -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                <div>
+                    <span class="text-muted small text-uppercase fw-semibold">Order Reference Number</span>
+                    <h3 class="fw-bold font-monospace mb-1">@Model.ReferenceNumber</h3>
+                    <p class="text-muted mb-0">
+                        Submitted on <strong>@phTime.ToString("MMMM dd, yyyy 'at' hh:mm tt")</strong> (PHT)
+                    </p>
+                </div>
+                <div class="text-md-end">
+                    <span class="text-muted small d-block mb-1">Current Status</span>
+                    @if (isCancelled)
+                    {
+                        <span class="badge bg-danger fs-6 px-3 py-2">Cancelled</span>
+                    }
+                    else if (currentStep == 3)
+                    {
+                        <span class="badge bg-success fs-6 px-3 py-2">Ready for Pickup</span>
+                    }
+                    else if (currentStep == 4)
+                    {
+                        <span class="badge bg-secondary fs-6 px-3 py-2">Completed</span>
+                    }
+                    else if (currentStep == 2)
+                    {
+                        <span class="badge bg-info text-dark fs-6 px-3 py-2">Preparing</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-warning text-dark fs-6 px-3 py-2">Pending</span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TRACKING STEPPER -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-3">Pickup Readiness Tracker</h5>
+
+            @if (isCancelled)
+            {
+                <div class="alert alert-danger mb-0">
+                    <strong>This pre-order was cancelled.</strong> Please place a new pre-order if you still wish to purchase from this stall.
+                </div>
+            }
+            else
+            {
+                <div class="row g-3">
+                    @foreach (var s in steps)
+                    {
+                        bool isDone = currentStep >= s.Step;
+                        bool isCurrent = currentStep == s.Step;
+                        <div class="col-md-3">
+                            <div class="p-3 rounded border h-100 @(isCurrent ? "border-primary bg-primary bg-opacity-10" : isDone ? "border-success bg-light" : "border-light bg-light opacity-50")">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <span class="badge rounded-pill @(isDone ? "bg-success" : "bg-secondary")">
+                                        @(isDone ? "✓" : s.Step.ToString())
+                                    </span>
+                                    <span class="fw-bold small">@s.Title</span>
+                                </div>
+                                <p class="text-muted small mb-0">@s.Subtitle</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- STALL & TRANSACTION DETAILS -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-3">Transaction &amp; Stall Details</h5>
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6">
+                    <div class="text-muted small">Stall</div>
+                    <div class="fw-semibold fs-5">@Model.StallName</div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="text-muted small">Payment Method</div>
+                    <div class="fw-semibold">@Model.PaymentMethod</div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="text-muted small">Customer</div>
+                    <div class="fw-semibold">@Model.CustomerName</div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="text-muted small">Total Items</div>
+                    <div class="fw-semibold">@Model.OrderItems.Sum(i => i.Quantity) item(s)</div>
+                </div>
+            </div>
+
+            <h6 class="fw-bold text-uppercase text-muted small mb-2">Ordered Products</h6>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Product</th>
+                            <th class="text-end">Unit Price</th>
+                            <th class="text-center">Qty</th>
+                            <th class="text-end">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.OrderItems)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@item.ProductName</td>
+                                <td class="text-end">&#8369;@item.UnitPrice.ToString("N2")</td>
+                                <td class="text-center">@item.Quantity</td>
+                                <td class="text-end fw-semibold">&#8369;@item.Subtotal.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr>
+                            <td colspan="3" class="text-end fw-bold fs-5">Total Amount Due upon Pickup</td>
+                            <td class="text-end fw-bold fs-5 text-primary">&#8369;@Model.TotalAmount.ToString("N2")</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

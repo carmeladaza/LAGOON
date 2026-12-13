@@ -111,8 +111,8 @@ namespace LAGOON.Controllers
                 return View(catalog);
             }
 
-            // 3. Generate Unique Reference Number & Save Order
-            var customerId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "guest-student-staff";
+            // 3. Resolve Authenticated Customer ID (with fallback until Login UI is merged)
+            var customerId = GetCurrentCustomerId();
             var customerName = User.Identity?.Name ?? "Student/Staff Customer";
 
             Order createdOrder;
@@ -156,14 +156,18 @@ namespace LAGOON.Controllers
         {
             if (string.IsNullOrWhiteSpace(referenceNumber))
             {
-                return RedirectToAction(nameof(Stalls));
+                return RedirectToAction(nameof(Orders));
             }
+
+            var customerId = GetCurrentCustomerId();
 
             Order? order;
             lock (_orderLock)
             {
+                // Enforce strict order ownership on confirmation receipt
                 order = _orders.FirstOrDefault(o =>
-                    o.ReferenceNumber.Equals(referenceNumber, StringComparison.OrdinalIgnoreCase));
+                    o.ReferenceNumber.Equals(referenceNumber, StringComparison.OrdinalIgnoreCase) &&
+                    o.CustomerId == customerId);
             }
 
             if (order == null)
@@ -172,6 +176,73 @@ namespace LAGOON.Controllers
             }
 
             return View(order);
+        }
+
+        // GET: /Customer/Orders
+        [HttpGet]
+        public IActionResult Orders()
+        {
+            var customerId = GetCurrentCustomerId();
+
+            List<Order> customerOrders;
+            lock (_orderLock)
+            {
+                customerOrders = _orders
+                    .Where(o => o.CustomerId == customerId)
+                    .OrderByDescending(o => o.CreatedAt)
+                    .ToList();
+            }
+
+            var activeStatuses = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "Pending",
+                "Preparing",
+                "Ready for Pickup"
+            };
+
+            var viewModel = new CustomerOrderHistoryViewModel
+            {
+                CustomerName = User.Identity?.Name ?? "Student/Staff Customer",
+                ActiveOrders = customerOrders.Where(o => activeStatuses.Contains(o.Status)).ToList(),
+                PastOrders = customerOrders.Where(o => !activeStatuses.Contains(o.Status)).ToList()
+            };
+
+            return View(viewModel);
+        }
+
+        // GET: /Customer/OrderDetails?referenceNumber=LGN-20261214-1234
+        [HttpGet]
+        public IActionResult OrderDetails(string referenceNumber)
+        {
+            if (string.IsNullOrWhiteSpace(referenceNumber))
+            {
+                return RedirectToAction(nameof(Orders));
+            }
+
+            var customerId = GetCurrentCustomerId();
+
+            Order? order;
+            lock (_orderLock)
+            {
+                // Enforce strict order ownership: query requires BOTH matching ReferenceNumber AND current CustomerId
+                order = _orders.FirstOrDefault(o =>
+                    o.ReferenceNumber.Equals(referenceNumber, StringComparison.OrdinalIgnoreCase) &&
+                    o.CustomerId == customerId);
+            }
+
+            // Return NotFound (404) if order does not exist OR belongs to another customer (prevents IDOR enumeration)
+            if (order == null)
+            {
+                return NotFound();
+            }
+
+            return View(order);
+        }
+
+        // Uses authenticated user's NameIdentifier claim when logged in, falling back to guest-student-staff until Login feature is merged
+        private string GetCurrentCustomerId()
+        {
+            return User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "guest-student-staff";
         }
 
         private static PreOrderViewModel BuildPreOrderViewModel(int stallId)
