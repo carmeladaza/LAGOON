@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("LAGOON")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a7693d525b3e905cfaa15bb0f94e3d1ac8a72a88")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0f22d19cfe553cd1840e684d621dcf84ad0ad55b")]
 [assembly: System.Reflection.AssemblyProductAttribute("LAGOON")]
 [assembly: System.Reflection.AssemblyTitleAttribute("LAGOON")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
