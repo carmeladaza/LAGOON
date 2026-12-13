@@ -26,10 +26,18 @@
             <a asp-controller="Customer" asp-action="Stalls" class="btn btn-outline-primary btn-sm">
                 All Stalls
             </a>
-            @* TODO: Link to Cart page once Issue #11 is implemented *@
-            <a asp-controller="Customer" asp-action="Cart" class="btn btn-dark btn-sm">
-                View Cart (0)
-            </a>
+            @if (isStallOpen)
+            {
+                <a asp-controller="Customer" asp-action="PreOrder" asp-route-id="@stallId" class="btn btn-primary btn-sm">
+                    Place Pre-Order &rarr;
+                </a>
+            }
+            else
+            {
+                <button type="button" class="btn btn-secondary btn-sm" disabled>
+                    Pre-Order Unavailable
+                </button>
+            }
         </div>
     </div>
 
@@ -40,7 +48,6 @@
         </div>
     }
 
-    @* TODO: Bind to MenuItem model from database (public fields only; no private stall-management data) *@
     <div class="row g-3">
         <!-- Item 1 -->
         <div class="col-md-6">
@@ -55,9 +62,16 @@
                         <span class="fw-bold text-primary">&#8369;75.00</span>
                     </div>
                     <div>
-                        <button type="button" class="btn btn-primary btn-sm" disabled title="@(isStallOpen ? "Cart coming in Issue #11" : "Stall is closed")">
-                            @(isStallOpen ? "+ Add" : "Stall Closed")
-                        </button>
+                        @if (isStallOpen)
+                        {
+                            <a asp-controller="Customer" asp-action="PreOrder" asp-route-id="@stallId" class="btn btn-outline-primary btn-sm">
+                                Order
+                            </a>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-secondary btn-sm" disabled>Stall Closed</button>
+                        }
                     </div>
                 </div>
             </div>
@@ -76,9 +90,16 @@
                         <span class="fw-bold text-primary">&#8369;70.00</span>
                     </div>
                     <div>
-                        <button type="button" class="btn btn-primary btn-sm" disabled title="@(isStallOpen ? "Cart coming in Issue #11" : "Stall is closed")">
-                            @(isStallOpen ? "+ Add" : "Stall Closed")
-                        </button>
+                        @if (isStallOpen)
+                        {
+                            <a asp-controller="Customer" asp-action="PreOrder" asp-route-id="@stallId" class="btn btn-outline-primary btn-sm">
+                                Order
+                            </a>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-secondary btn-sm" disabled>Stall Closed</button>
+                        }
                     </div>
                 </div>
             </div>

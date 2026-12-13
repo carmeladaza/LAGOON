@@ -1,9 +1,16 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Security.Claims;
+using LAGOON.Models;
+using Microsoft.AspNetCore.Mvc;
 
 namespace LAGOON.Controllers
 {
     public class CustomerController : Controller
     {
+        // Temporary thread-safe in-memory store until Issue #2 (ApplicationDbContext) is merged
+        // TODO: Replace _orders with _context.Orders and _context.OrderItems once Issue #2 is merged
+        private static readonly List<Order> _orders = new();
+        private static readonly object _orderLock = new();
+
         public IActionResult Index()
         {
             return View();
@@ -23,6 +30,196 @@ namespace LAGOON.Controllers
             ViewBag.StallId = id;
             ViewBag.IsStallOpen = (id != 3); // Stall #3 simulates a Closed stall
             return View();
+        }
+
+        // GET: /Customer/PreOrder/1
+        [HttpGet]
+        public IActionResult PreOrder(int id = 1)
+        {
+            var model = BuildPreOrderViewModel(id);
+            return View(model);
+        }
+
+        // POST: /Customer/PreOrder
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult PreOrder(PreOrderViewModel submission)
+        {
+            // Re-fetch authoritative stall & product data from server (never trust client-posted prices/availability)
+            var catalog = BuildPreOrderViewModel(submission.StallId);
+
+            // 1. Validate Stall Status
+            if (!catalog.IsStallOpen)
+            {
+                ModelState.AddModelError(string.Empty, "This stall is currently closed. Pre-orders can only be submitted to open stalls.");
+                return View(catalog);
+            }
+
+            if (submission.Items == null || submission.Items.Count == 0)
+            {
+                ModelState.AddModelError(string.Empty, "Please select at least one available product to pre-order.");
+                return View(catalog);
+            }
+
+            var selectedOrderItems = new List<OrderItem>();
+
+            // 2. Validate Quantities & Product Availability on Server
+            foreach (var submittedItem in submission.Items)
+            {
+                var catalogItem = catalog.Items.FirstOrDefault(c => c.MenuItemId == submittedItem.MenuItemId);
+
+                if (catalogItem == null)
+                {
+                    ModelState.AddModelError(string.Empty, "One or more selected items do not belong to this stall.");
+                    return View(MergeSubmittedQuantities(catalog, submission.Items));
+                }
+
+                // Preserve user input in catalog for re-rendering if validation fails
+                catalogItem.Quantity = submittedItem.Quantity;
+
+                if (submittedItem.Quantity < 0 || submittedItem.Quantity > 50)
+                {
+                    ModelState.AddModelError(string.Empty, $"Invalid quantity for {catalogItem.Name}. Quantity must be between 0 and 50.");
+                }
+
+                if (submittedItem.Quantity > 0)
+                {
+                    if (!catalogItem.IsAvailable)
+                    {
+                        ModelState.AddModelError(string.Empty, $"\"{catalogItem.Name}\" is sold out and cannot be ordered.");
+                    }
+                    else
+                    {
+                        selectedOrderItems.Add(new OrderItem
+                        {
+                            MenuItemId = catalogItem.MenuItemId,
+                            ProductName = catalogItem.Name,
+                            UnitPrice = catalogItem.UnitPrice, // Snapshot authoritative unit price
+                            Quantity = submittedItem.Quantity
+                        });
+                    }
+                }
+            }
+
+            if (selectedOrderItems.Count == 0 && ModelState.IsValid)
+            {
+                ModelState.AddModelError(string.Empty, "Please select a quantity of at least 1 for an available item.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(catalog);
+            }
+
+            // 3. Generate Unique Reference Number & Save Order
+            var customerId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "guest-student-staff";
+            var customerName = User.Identity?.Name ?? "Student/Staff Customer";
+
+            Order createdOrder;
+            lock (_orderLock)
+            {
+                string refNumber;
+                do
+                {
+                    var datePart = DateTime.UtcNow.AddHours(8).ToString("yyyyMMdd");
+                    var randomPart = Random.Shared.Next(1000, 9999);
+                    refNumber = $"LGN-{datePart}-{randomPart}";
+                }
+                while (_orders.Any(o => o.ReferenceNumber == refNumber));
+
+                createdOrder = new Order
+                {
+                    Id = _orders.Count + 1,
+                    ReferenceNumber = refNumber,
+                    CustomerId = customerId,
+                    CustomerName = customerName,
+                    StallId = catalog.StallId,
+                    StallName = catalog.StallName,
+                    TotalAmount = selectedOrderItems.Sum(i => i.UnitPrice * i.Quantity),
+                    Status = "Pending",
+                    PaymentMethod = "Over-the-Counter Cash upon Pickup",
+                    CreatedAt = DateTime.UtcNow,
+                    OrderItems = selectedOrderItems
+                };
+
+                _orders.Add(createdOrder);
+            }
+
+            // TODO: Persist createdOrder via _context.Orders.Add(createdOrder); await _context.SaveChangesAsync(); once Issue #2 is merged
+
+            return RedirectToAction(nameof(OrderConfirmation), new { referenceNumber = createdOrder.ReferenceNumber });
+        }
+
+        // GET: /Customer/OrderConfirmation?referenceNumber=LGN-20261214-1234
+        [HttpGet]
+        public IActionResult OrderConfirmation(string referenceNumber)
+        {
+            if (string.IsNullOrWhiteSpace(referenceNumber))
+            {
+                return RedirectToAction(nameof(Stalls));
+            }
+
+            Order? order;
+            lock (_orderLock)
+            {
+                order = _orders.FirstOrDefault(o =>
+                    o.ReferenceNumber.Equals(referenceNumber, StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (order == null)
+            {
+                return NotFound();
+            }
+
+            return View(order);
+        }
+
+        private static PreOrderViewModel BuildPreOrderViewModel(int stallId)
+        {
+            bool isStallOpen = (stallId != 3);
+
+            if (stallId == 3)
+            {
+                return new PreOrderViewModel
+                {
+                    StallId = 3,
+                    StallName = "Lagoon Noodle House",
+                    StallSubtitle = "Stall #07 • Noodles & Dimsum",
+                    IsStallOpen = false,
+                    Items = new List<PreOrderItemInput>
+                    {
+                        new() { MenuItemId = 301, Name = "Beef Wanton Noodle Soup", Description = "Savory beef broth with handmade egg noodles.", UnitPrice = 80.00m, IsAvailable = true, Quantity = 0 },
+                        new() { MenuItemId = 302, Name = "Pork Siomai (4 pcs)", Description = "Steamed pork & shrimp siomai with chili garlic.", UnitPrice = 45.00m, IsAvailable = true, Quantity = 0 }
+                    }
+                };
+            }
+
+            return new PreOrderViewModel
+            {
+                StallId = stallId,
+                StallName = "Lagoon Sisig & Rice",
+                StallSubtitle = "Stall #01 • Rice Meals & Silog",
+                IsStallOpen = isStallOpen,
+                Items = new List<PreOrderItemInput>
+                {
+                    new() { MenuItemId = 101, Name = "Pork Sisig with Rice", Description = "Crispy pork sisig topped with egg and calamansi.", UnitPrice = 75.00m, IsAvailable = true, Quantity = 0 },
+                    new() { MenuItemId = 102, Name = "Chicken Sisig with Rice", Description = "Savory grilled chicken sisig with garlic rice.", UnitPrice = 70.00m, IsAvailable = true, Quantity = 0 },
+                    new() { MenuItemId = 103, Name = "Tofu Sisig (Vegetarian)", Description = "Fried tofu cubes in special soy-mayo glaze.", UnitPrice = 65.00m, IsAvailable = false, Quantity = 0 }
+                }
+            };
+        }
+
+        private static PreOrderViewModel MergeSubmittedQuantities(PreOrderViewModel catalog, List<PreOrderItemInput> submitted)
+        {
+            foreach (var item in catalog.Items)
+            {
+                var match = submitted.FirstOrDefault(s => s.MenuItemId == item.MenuItemId);
+                if (match != null)
+                {
+                    item.Quantity = match.Quantity;
+                }
+            }
+            return catalog;
         }
     }
 }
