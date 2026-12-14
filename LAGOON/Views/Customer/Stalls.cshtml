@@ -1,0 +1,108 @@
+﻿@{
+    ViewData["Title"] = "Browse Food Stalls";
+    // TODO: Replace static mock stalls with EF Core Stall model once Issue #2 is merged.
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h2 class="fw-bold mb-1">PUP Lagoon Food Stalls</h2>
+            <p class="text-muted mb-0">Explore active food stalls and check their menus.</p>
+        </div>
+        <a asp-controller="Customer" asp-action="Index" class="btn btn-outline-secondary btn-sm">
+            &larr; Back to Home
+        </a>
+    </div>
+
+    <!-- Search & Filter Bar -->
+    <div class="row g-2 mb-4">
+        <div class="col-md-8">
+            <input type="text" id="stallSearchInput" class="form-control" placeholder="Search stall name or food type (e.g., Sisig, Coffee, Noodles)..." />
+        </div>
+        <div class="col-md-4">
+            <select id="statusFilter" class="form-select">
+                <option value="all">All Stalls</option>
+                <option value="open">Open Only</option>
+                <option value="closed">Closed Only</option>
+            </select>
+        </div>
+    </div>
+
+    @* TODO: Bind to Stall model from database (public fields only; no private management info) *@
+    <div class="row g-4" id="stallList">
+        <!-- Stall 1 -->
+        <div class="col-md-4 stall-card" data-name="lagoon sisig rice" data-status="open">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title mb-0">Lagoon Sisig &amp; Rice</h5>
+                        <span class="badge bg-success">Open</span>
+                    </div>
+                    <p class="text-muted small mb-2">Stall #01 &bull; Rice Meals</p>
+                    <p class="card-text flex-grow-1">Sizzling pork, chicken, and tofu sisig served with garlic rice and egg.</p>
+                    <a asp-controller="Customer" asp-action="Menu" asp-route-id="1" class="btn btn-primary w-100 mt-2">
+                        View Menu
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stall 2 -->
+        <div class="col-md-4 stall-card" data-name="kape corner coffee milk tea" data-status="open">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title mb-0">Kape Corner</h5>
+                        <span class="badge bg-success">Open</span>
+                    </div>
+                    <p class="text-muted small mb-2">Stall #04 &bull; Beverages &amp; Snacks</p>
+                    <p class="card-text flex-grow-1">Iced Spanish latte, caramel macchiato, and freshly baked pastries.</p>
+                    <a asp-controller="Customer" asp-action="Menu" asp-route-id="2" class="btn btn-primary w-100 mt-2">
+                        View Menu
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stall 3 (Closed) -->
+        <div class="col-md-4 stall-card" data-name="noodle house pancit canton siomai" data-status="closed">
+            <div class="card h-100 shadow-sm bg-light">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="card-title mb-0 text-muted">Lagoon Noodle House</h5>
+                        <span class="badge bg-secondary">Closed</span>
+                    </div>
+                    <p class="text-muted small mb-2">Stall #07 &bull; Noodles &amp; Dimsum</p>
+                    <p class="card-text flex-grow-1 text-muted">Hot mami, pancit canton combos, and steamed pork/beef siomai.</p>
+                    <a asp-controller="Customer" asp-action="Menu" asp-route-id="3" class="btn btn-outline-secondary w-100 mt-2">
+                        View Menu (Closed)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const searchInput = document.getElementById('stallSearchInput');
+        const statusFilter = document.getElementById('statusFilter');
+        const cards = document.querySelectorAll('.stall-card');
+
+        function filterStalls() {
+            const query = searchInput.value.toLowerCase();
+            const status = statusFilter.value;
+
+            cards.forEach(card => {
+                const name = card.getAttribute('data-name');
+                const cardStatus = card.getAttribute('data-status');
+                const matchesSearch = name.includes(query);
+                const matchesStatus = status === 'all' || cardStatus === status;
+                card.style.display = (matchesSearch && matchesStatus) ? '' : 'none';
+            });
+        }
+
+        searchInput.addEventListener('input', filterStalls);
+        statusFilter.addEventListener('change', filterStalls);
+    </script>
+}

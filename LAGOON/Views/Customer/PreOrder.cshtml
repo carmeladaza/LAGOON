@@ -1,0 +1,200 @@
+﻿@model LAGOON.Models.PreOrderViewModel
+@{
+    ViewData["Title"] = "Submit Pre-Order";
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div>
+            @if (Model.IsStallOpen)
+            {
+                <span class="badge bg-success mb-1">Open &bull; Accepting Pre-Orders</span>
+            }
+            else
+            {
+                <span class="badge bg-secondary mb-1">Closed &bull; Currently Unavailable</span>
+            }
+            <h2 class="fw-bold mb-1">Pre-Order: @Model.StallName</h2>
+            <p class="text-muted mb-0">@Model.StallSubtitle</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-controller="Customer" asp-action="Menu" asp-route-id="@Model.StallId" class="btn btn-outline-secondary btn-sm">
+                &larr; Back to Menu
+            </a>
+            <a asp-controller="Customer" asp-action="Stalls" class="btn btn-outline-primary btn-sm">
+                All Stalls
+            </a>
+        </div>
+    </div>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    }
+
+    @if (!Model.IsStallOpen)
+    {
+        <div class="alert alert-warning" role="alert">
+            <strong>This stall is currently closed.</strong> Pre-orders can only be submitted to open stalls.
+        </div>
+    }
+
+    <form asp-controller="Customer" asp-action="PreOrder" method="post" id="preOrderForm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="StallId" />
+        <input type="hidden" asp-for="StallName" />
+        <input type="hidden" asp-for="StallSubtitle" />
+        <input type="hidden" asp-for="IsStallOpen" />
+
+        <div class="row g-4">
+            <!-- Left Column: Product & Quantity Selection -->
+            <div class="col-lg-7">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white fw-semibold">
+                        Select Products &amp; Quantities
+                    </div>
+                    <div class="list-group list-group-flush">
+                        @for (int i = 0; i < Model.Items.Count; i++)
+                        {
+                            var item = Model.Items[i];
+                            bool canOrder = Model.IsStallOpen && item.IsAvailable;
+
+                            <div class="list-group-item py-3 @(!item.IsAvailable ? "bg-light opacity-75" : "")">
+                                <input type="hidden" asp-for="Items[i].MenuItemId" />
+                                <input type="hidden" asp-for="Items[i].Name" />
+                                <input type="hidden" asp-for="Items[i].Description" />
+                                <input type="hidden" asp-for="Items[i].UnitPrice" />
+                                <input type="hidden" asp-for="Items[i].IsAvailable" />
+
+                                <div class="d-flex justify-content-between align-items-center gap-3">
+                                    <div>
+                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                            <span class="fw-bold">@item.Name</span>
+                                            @if (item.IsAvailable)
+                                            {
+                                                <span class="badge bg-info text-dark">Available</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-danger">Sold Out</span>
+                                            }
+                                        </div>
+                                        <p class="text-muted small mb-1">@item.Description</p>
+                                        <span class="fw-semibold text-primary">&#8369;@item.UnitPrice.ToString("N2")</span>
+                                    </div>
+
+                                    <div style="width: 110px;">
+                                        <label asp-for="Items[i].Quantity" class="form-label small text-muted mb-1">Qty</label>
+                                        @if (canOrder)
+                                        {
+                                            <input asp-for="Items[i].Quantity"
+                                                   type="number"
+                                                   min="0"
+                                                   max="50"
+                                                   class="form-control form-control-sm text-center qty-input"
+                                                   data-name="@item.Name"
+                                                   data-price="@item.UnitPrice" />
+                                        }
+                                        else
+                                        {
+                                            <input type="number" value="0" class="form-control form-control-sm text-center" disabled />
+                                            <input type="hidden" asp-for="Items[i].Quantity" value="0" />
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Order Summary & Payment Notice -->
+            <div class="col-lg-5">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-white fw-semibold">
+                        Order Summary
+                    </div>
+                    <div class="card-body">
+                        <div id="selectedItemsList" class="mb-3">
+                            <p class="text-muted small mb-0">No items selected yet. Choose a quantity on the left.</p>
+                        </div>
+
+                        <hr />
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Subtotal</span>
+                            <span id="orderSubtotal">&#8369;0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between fw-bold fs-5 mb-3">
+                            <span>Total</span>
+                            <span class="text-primary" id="orderTotal">&#8369;0.00</span>
+                        </div>
+
+                        <div class="alert alert-info py-2 small mb-3" role="alert">
+                            <strong>Payment Method:</strong> Over-the-counter cash upon pickup at the stall. No online payment required.
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-primary w-100 fw-semibold"
+                                id="submitOrderBtn"
+                            @(!Model.IsStallOpen ? "disabled" : "")>
+                            Submit Pre-Order
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const inputs = document.querySelectorAll('.qty-input');
+            const listContainer = document.getElementById('selectedItemsList');
+            const subtotalEl = document.getElementById('orderSubtotal');
+            const totalEl = document.getElementById('orderTotal');
+
+            function updateSummary() {
+                let total = 0;
+                let html = '';
+
+                inputs.forEach(input => {
+                    const qty = parseInt(input.value, 10) || 0;
+                    const price = parseFloat(input.dataset.price) || 0;
+                    const name = input.dataset.name;
+
+                    if (qty > 0) {
+                        const lineSubtotal = qty * price;
+                        total += lineSubtotal;
+                        html += `
+                                    <div class="d-flex justify-content-between align-items-center small mb-2">
+                                        <div>
+                                            <span class="fw-semibold">${name}</span>
+                                            <div class="text-muted">&#8369;${price.toFixed(2)} &times; ${qty}</div>
+                                        </div>
+                                        <span class="fw-semibold">&#8369;${lineSubtotal.toFixed(2)}</span>
+                                    </div>`;
+                    }
+                });
+
+                if (html === '') {
+                    listContainer.innerHTML = '<p class="text-muted small mb-0">No items selected yet. Choose a quantity on the left.</p>';
+                } else {
+                    listContainer.innerHTML = html;
+                }
+
+                const formatted = '\u20B1' + total.toFixed(2);
+                subtotalEl.textContent = formatted;
+                totalEl.textContent = formatted;
+            }
+
+            inputs.forEach(input => {
+                input.addEventListener('input', updateSummary);
+                input.addEventListener('change', updateSummary);
+            });
+
+            updateSummary();
+        })();
+    </script>
+}
