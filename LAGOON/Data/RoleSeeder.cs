@@ -10,7 +10,7 @@ namespace LAGOON.Data
             using var scope = services.CreateScope();
             var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
-            if (!await roleManager.RoleExistsAsync(AppConstants.StudentStaffRole))
+            if (!await roleManager.RoleExistsAsync(AppConstants.StudentStaffRole)) 
             {
                 await roleManager.CreateAsync(new IdentityRole(AppConstants.StudentStaffRole));
             }
