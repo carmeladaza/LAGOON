@@ -1,9 +1,12 @@
 ﻿using System.Security.Claims;
+using LAGOON.Constants;
 using LAGOON.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace LAGOON.Controllers
 {
+    [Authorize(Roles = AppConstants.StudentStaffRole)]
     public class CustomerController : Controller
     {
         // Temporary thread-safe in-memory store until Issue #2 (ApplicationDbContext) is merged

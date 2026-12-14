@@ -6,6 +6,8 @@ namespace LAGOON.Constants
         public const string StudentStaffRole = "Student/Staff";
         public const string VendorRole = "Vendor";
 
+        public const string AdminRole = "Admin";
+
 
         //not finalized categ of stall 
         public static readonly string[] StallCategories = { "Meals", "Beverages", "Desserts" };
