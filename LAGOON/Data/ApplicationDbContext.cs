@@ -10,7 +10,10 @@ namespace LAGOON.Data
             : base(options)
         {
         }
+
         public DbSet<VendorApplication> VendorApplications => Set<VendorApplication>();
+        public DbSet<Order> Orders => Set<Order>();
+        public DbSet<OrderItem> OrderItems => Set<OrderItem>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -18,7 +21,6 @@ namespace LAGOON.Data
 
             builder.Entity<VendorApplication>(entity =>
             {
-
                 entity.Property(a => a.StallName).HasMaxLength(100);
                 entity.Property(a => a.StallNumber).HasMaxLength(20);
                 entity.Property(a => a.Category).HasMaxLength(50);
@@ -31,9 +33,19 @@ namespace LAGOON.Data
                     .WithMany()
                     .HasForeignKey(a => a.UserId)
                     .OnDelete(DeleteBehavior.Cascade);
-
             });
 
+            builder.Entity<Order>(entity =>
+            {
+                entity.HasIndex(o => o.ReferenceNumber).IsUnique();
+                entity.HasIndex(o => o.CustomerId);
+                entity.HasIndex(o => o.StallId);
+
+                entity.HasMany(o => o.OrderItems)
+                    .WithOne(oi => oi.Order)
+                    .HasForeignKey(oi => oi.OrderId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
         }
     }
 }

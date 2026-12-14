@@ -1,15 +1,19 @@
 ﻿using System.Security.Claims;
+using LAGOON.Data;
 using LAGOON.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace LAGOON.Controllers
 {
     public class CustomerController : Controller
     {
-        // Temporary thread-safe in-memory store until Issue #2 (ApplicationDbContext) is merged
-        // TODO: Replace _orders with _context.Orders and _context.OrderItems once Issue #2 is merged
-        private static readonly List<Order> _orders = new();
-        private static readonly object _orderLock = new();
+        private readonly ApplicationDbContext _context;
+
+        public CustomerController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
 
         public IActionResult Index()
         {
@@ -19,14 +23,14 @@ namespace LAGOON.Controllers
         // GET: /Customer/Stalls
         public IActionResult Stalls()
         {
-            // TODO: Fetch registered & approved stalls from _context.Stalls once Issue #2 is merged
+            // TODO: Fetch registered & approved stalls from _context once Stall entity is merged
             return View();
         }
 
         // GET: /Customer/Menu/1
         public IActionResult Menu(int id = 1)
         {
-            // TODO: Fetch stall details and menu items by stall id from _context once Issues #2 & #18 are merged
+            // TODO: Fetch stall details and menu items by stall id from _context once MenuItem entity is merged
             ViewBag.StallId = id;
             ViewBag.IsStallOpen = (id != 3); // Stall #3 simulates a Closed stall
             return View();
@@ -43,7 +47,7 @@ namespace LAGOON.Controllers
         // POST: /Customer/PreOrder
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult PreOrder(PreOrderViewModel submission)
+        public async Task<IActionResult> PreOrder(PreOrderViewModel submission)
         {
             // Re-fetch authoritative stall & product data from server (never trust client-posted prices/availability)
             var catalog = BuildPreOrderViewModel(submission.StallId);
@@ -111,48 +115,42 @@ namespace LAGOON.Controllers
                 return View(catalog);
             }
 
-            // 3. Resolve Authenticated Customer ID (with fallback until Login UI is merged)
+            // 3. Resolve Customer ID & Generate Unique Reference Number in DB
             var customerId = GetCurrentCustomerId();
             var customerName = User.Identity?.Name ?? "Student/Staff Customer";
 
-            Order createdOrder;
-            lock (_orderLock)
+            string refNumber;
+            do
             {
-                string refNumber;
-                do
-                {
-                    var datePart = DateTime.UtcNow.AddHours(8).ToString("yyyyMMdd");
-                    var randomPart = Random.Shared.Next(1000, 9999);
-                    refNumber = $"LGN-{datePart}-{randomPart}";
-                }
-                while (_orders.Any(o => o.ReferenceNumber == refNumber));
-
-                createdOrder = new Order
-                {
-                    Id = _orders.Count + 1,
-                    ReferenceNumber = refNumber,
-                    CustomerId = customerId,
-                    CustomerName = customerName,
-                    StallId = catalog.StallId,
-                    StallName = catalog.StallName,
-                    TotalAmount = selectedOrderItems.Sum(i => i.UnitPrice * i.Quantity),
-                    Status = "Pending",
-                    PaymentMethod = "Over-the-Counter Cash upon Pickup",
-                    CreatedAt = DateTime.UtcNow,
-                    OrderItems = selectedOrderItems
-                };
-
-                _orders.Add(createdOrder);
+                var datePart = DateTime.UtcNow.AddHours(8).ToString("yyyyMMdd");
+                var randomPart = Random.Shared.Next(1000, 9999);
+                refNumber = $"LGN-{datePart}-{randomPart}";
             }
+            while (await _context.Orders.AnyAsync(o => o.ReferenceNumber == refNumber));
 
-            // TODO: Persist createdOrder via _context.Orders.Add(createdOrder); await _context.SaveChangesAsync(); once Issue #2 is merged
+            var createdOrder = new Order
+            {
+                ReferenceNumber = refNumber,
+                CustomerId = customerId,
+                CustomerName = customerName,
+                StallId = catalog.StallId,
+                StallName = catalog.StallName,
+                TotalAmount = selectedOrderItems.Sum(i => i.UnitPrice * i.Quantity),
+                Status = "Pending",
+                PaymentMethod = "Over-the-Counter Cash upon Pickup",
+                CreatedAt = DateTime.UtcNow,
+                OrderItems = selectedOrderItems
+            };
+
+            _context.Orders.Add(createdOrder);
+            await _context.SaveChangesAsync();
 
             return RedirectToAction(nameof(OrderConfirmation), new { referenceNumber = createdOrder.ReferenceNumber });
         }
 
         // GET: /Customer/OrderConfirmation?referenceNumber=LGN-20261214-1234
         [HttpGet]
-        public IActionResult OrderConfirmation(string referenceNumber)
+        public async Task<IActionResult> OrderConfirmation(string referenceNumber)
         {
             if (string.IsNullOrWhiteSpace(referenceNumber))
             {
@@ -161,14 +159,12 @@ namespace LAGOON.Controllers
 
             var customerId = GetCurrentCustomerId();
 
-            Order? order;
-            lock (_orderLock)
-            {
-                // Enforce strict order ownership on confirmation receipt
-                order = _orders.FirstOrDefault(o =>
-                    o.ReferenceNumber.Equals(referenceNumber, StringComparison.OrdinalIgnoreCase) &&
+            var order = await _context.Orders
+                .AsNoTracking()
+                .Include(o => o.OrderItems)
+                .FirstOrDefaultAsync(o =>
+                    o.ReferenceNumber == referenceNumber &&
                     o.CustomerId == customerId);
-            }
 
             if (order == null)
             {
@@ -180,18 +176,16 @@ namespace LAGOON.Controllers
 
         // GET: /Customer/Orders
         [HttpGet]
-        public IActionResult Orders()
+        public async Task<IActionResult> Orders()
         {
             var customerId = GetCurrentCustomerId();
 
-            List<Order> customerOrders;
-            lock (_orderLock)
-            {
-                customerOrders = _orders
-                    .Where(o => o.CustomerId == customerId)
-                    .OrderByDescending(o => o.CreatedAt)
-                    .ToList();
-            }
+            var customerOrders = await _context.Orders
+                .AsNoTracking()
+                .Include(o => o.OrderItems)
+                .Where(o => o.CustomerId == customerId)
+                .OrderByDescending(o => o.CreatedAt)
+                .ToListAsync();
 
             var activeStatuses = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
@@ -212,7 +206,7 @@ namespace LAGOON.Controllers
 
         // GET: /Customer/OrderDetails?referenceNumber=LGN-20261214-1234
         [HttpGet]
-        public IActionResult OrderDetails(string referenceNumber)
+        public async Task<IActionResult> OrderDetails(string referenceNumber)
         {
             if (string.IsNullOrWhiteSpace(referenceNumber))
             {
@@ -221,14 +215,13 @@ namespace LAGOON.Controllers
 
             var customerId = GetCurrentCustomerId();
 
-            Order? order;
-            lock (_orderLock)
-            {
-                // Enforce strict order ownership: query requires BOTH matching ReferenceNumber AND current CustomerId
-                order = _orders.FirstOrDefault(o =>
-                    o.ReferenceNumber.Equals(referenceNumber, StringComparison.OrdinalIgnoreCase) &&
+            // Enforce strict order ownership: query requires BOTH matching ReferenceNumber AND current CustomerId
+            var order = await _context.Orders
+                .AsNoTracking()
+                .Include(o => o.OrderItems)
+                .FirstOrDefaultAsync(o =>
+                    o.ReferenceNumber == referenceNumber &&
                     o.CustomerId == customerId);
-            }
 
             // Return NotFound (404) if order does not exist OR belongs to another customer (prevents IDOR enumeration)
             if (order == null)
