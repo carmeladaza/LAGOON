@@ -108,10 +108,13 @@ namespace LAGOON.Controllers
         }
 
         [HttpGet("login")]
-        public IActionResult Login(string? returnUrl = null)
+        public async Task<IActionResult> Login(string? returnUrl = null)
         {
             if (User.Identity?.IsAuthenticated == true)
-                return RedirectToAction("Index", "Home");
+            {
+                var currentUser = await _userManager.GetUserAsync(User);
+                return await RedirectToLandingPageAsync(currentUser);
+            }
 
             return View(new LoginViewModel { ReturnUrl=returnUrl});
         }
@@ -151,23 +154,7 @@ namespace LAGOON.Controllers
             }
 
             var user = await _userManager.FindByEmailAsync(model.Email);
-            if (user != null)
-            {
-                if (await _userManager.IsInRoleAsync(user, AppConstants.StudentStaffRole))
-                {
-                    return RedirectToAction("Index", "Customer");
-                }
-
-                bool pendingVendor = await _context.VendorApplications.AnyAsync(a =>
-                    a.UserId == user.Id && a.Status == VendorApplicationStatus.PendingApproval);
-                if (pendingVendor)
-                {
-                    TempData["InfoMessage"] = "Your vendor application is still pending approval. "
-                        + "Vendor features will be available once a System Admin approves it.";
-                }
-            }
-
-            return RedirectToAction("Index", "Home");
+            return await RedirectToLandingPageAsync(user);
         }
 
         [HttpPost("logout")]
@@ -183,6 +170,53 @@ namespace LAGOON.Controllers
         public IActionResult AccessDenied()
         {
             return View();
+        }
+
+        private async Task<IActionResult> RedirectToLandingPageAsync(ApplicationUser? user)
+        {
+            if (user == null)
+            {
+                return RedirectToAction("Index", "Home");
+            }
+
+            if (await _userManager.IsInRoleAsync(user, AppConstants.AdminRole))
+            {
+                return RedirectToAction("Index", "Admin");
+            }
+
+            var applicationStatus = await _context.VendorApplications
+                .Where(a => a.UserId == user.Id)
+                .Select(a => (VendorApplicationStatus?)a.Status)
+                .FirstOrDefaultAsync();
+
+            if (applicationStatus != null)
+            {
+                if (applicationStatus == VendorApplicationStatus.Approved
+                    && await _userManager.IsInRoleAsync(user, AppConstants.VendorRole))
+                {
+                    return RedirectToAction("Index", "Vendor");
+                }
+
+                if (applicationStatus == VendorApplicationStatus.Rejected)
+                {
+                    TempData["InfoMessage"] = "Your vendor application was not approved. "
+                        + "Please contact the System Admin for details.";
+                }
+                else
+                {
+                    TempData["InfoMessage"] = "Your vendor application is still pending approval. "
+                        + "Vendor features will be available once a System Admin approves it.";
+                }
+
+                return RedirectToAction("Index", "Home");
+            }
+
+            if (await _userManager.IsInRoleAsync(user, AppConstants.StudentStaffRole))
+            {
+                return RedirectToAction("Index", "Customer");
+            }
+
+            return RedirectToAction("Index", "Home");
         }
     }
 }

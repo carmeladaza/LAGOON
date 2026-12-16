@@ -1,5 +1,8 @@
+using LAGOON.Authorization;
+using LAGOON.Constants;
 using LAGOON.Data;
 using LAGOON.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -38,6 +41,20 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Cookie.SameSite = SameSiteMode.Lax;
     options.ExpireTimeSpan = TimeSpan.FromHours(8);
     options.SlidingExpiration = true;
+});
+
+builder.Services.AddScoped<IAuthorizationHandler, ApprovedVendorHandler>();
+
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(AppConstants.StudentStaffPolicy, policy =>
+        policy.RequireRole(AppConstants.StudentStaffRole));
+
+    options.AddPolicy(AppConstants.ApprovedVendorPolicy, policy =>
+        policy.AddRequirements(new ApprovedVendorRequirement()));
+
+    options.AddPolicy(AppConstants.AdminPolicy, policy =>
+        policy.RequireRole(AppConstants.AdminRole));
 });
 
 builder.Services.Configure<RouteOptions>(options =>

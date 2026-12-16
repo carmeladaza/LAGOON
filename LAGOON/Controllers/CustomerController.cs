@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace LAGOON.Controllers
 {
-    [Authorize(Roles = AppConstants.StudentStaffRole)]
+    [Authorize(Policy = AppConstants.StudentStaffPolicy)]
     public class CustomerController : Controller
     {
         // Temporary thread-safe in-memory store until Issue #2 (ApplicationDbContext) is merged

@@ -8,6 +8,10 @@ namespace LAGOON.Constants
 
         public const string AdminRole = "Admin";
 
+        public const string StudentStaffPolicy = "StudentStaffOnly";
+        public const string ApprovedVendorPolicy = "ApprovedVendorOnly";
+        public const string AdminPolicy = "AdminOnly";
+
 
         //not finalized categ of stall 
         public static readonly string[] StallCategories = { "Meals", "Beverages", "Desserts" };
