@@ -1,11 +1,14 @@
 ﻿using System.Security.Claims;
+using LAGOON.Constants;
 using LAGOON.Data;
 using LAGOON.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace LAGOON.Controllers
 {
+    [Authorize(Policy = AppConstants.StudentStaffPolicy)]
     public class CustomerController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -115,9 +118,9 @@ namespace LAGOON.Controllers
                 return View(catalog);
             }
 
-            // 3. Resolve Customer ID & Generate Unique Reference Number in DB
+            // 3. Resolve Customer ID & FullName & Generate Unique Reference Number in DB
             var customerId = GetCurrentCustomerId();
-            var customerName = User.Identity?.Name ?? "Student/Staff Customer";
+            var customerName = await GetCurrentCustomerNameAsync();
 
             string refNumber;
             do
@@ -196,7 +199,7 @@ namespace LAGOON.Controllers
 
             var viewModel = new CustomerOrderHistoryViewModel
             {
-                CustomerName = User.Identity?.Name ?? "Student/Staff Customer",
+                CustomerName = await GetCurrentCustomerNameAsync(),
                 ActiveOrders = customerOrders.Where(o => activeStatuses.Contains(o.Status)).ToList(),
                 PastOrders = customerOrders.Where(o => !activeStatuses.Contains(o.Status)).ToList()
             };
@@ -232,10 +235,21 @@ namespace LAGOON.Controllers
             return View(order);
         }
 
-        // Uses authenticated user's NameIdentifier claim when logged in, falling back to guest-student-staff until Login feature is merged
+        // Uses authenticated user's NameIdentifier claim (throws if missing since controller requires StudentStaffPolicy)
         private string GetCurrentCustomerId()
         {
-            return User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "guest-student-staff";
+            return User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? throw new InvalidOperationException("Authenticated user ID claim is missing.");
+        }
+
+        // Fetches the user's FullName from Identity users table so FullName is shown instead of email
+        private async Task<string> GetCurrentCustomerNameAsync()
+        {
+            var customerId = GetCurrentCustomerId();
+            return await _context.Users
+                .Where(u => u.Id == customerId)
+                .Select(u => u.FullName)
+                .FirstOrDefaultAsync() ?? User.Identity?.Name ?? "Student/Staff Customer";
         }
 
         private static PreOrderViewModel BuildPreOrderViewModel(int stallId)
