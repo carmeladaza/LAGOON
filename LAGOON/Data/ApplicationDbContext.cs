@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using LAGOON.Models;
 
@@ -10,6 +10,7 @@ namespace LAGOON.Data
             : base(options)
         {
         }
+
         public DbSet<MenuItem> MenuItems { get; set; }
         public DbSet<Stall> Stalls => Set<Stall>();
         public DbSet<Order> Orders => Set<Order>();
@@ -20,15 +21,21 @@ namespace LAGOON.Data
         {
             base.OnModelCreating(builder);
 
-            builder.Entity<Order>()
-                .HasIndex(o => o.ReferenceNumber)
+            builder.Entity<Stall>()
+                .HasIndex(s => s.OwnerUserId)
                 .IsUnique();
-        }
-    }
-}
+
+            builder.Entity<Order>(entity =>
+            {
+                entity.HasIndex(o => o.ReferenceNumber).IsUnique();
+                entity.HasOne(o => o.Customer)
+                    .WithMany()
+                    .HasForeignKey(o => o.CustomerId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
             builder.Entity<VendorApplication>(entity =>
             {
-
                 entity.Property(a => a.StallName).HasMaxLength(100);
                 entity.Property(a => a.StallNumber).HasMaxLength(20);
                 entity.Property(a => a.Category).HasMaxLength(50);
@@ -41,9 +48,7 @@ namespace LAGOON.Data
                     .WithMany()
                     .HasForeignKey(a => a.UserId)
                     .OnDelete(DeleteBehavior.Cascade);
-
             });
-
         }
     }
 }
