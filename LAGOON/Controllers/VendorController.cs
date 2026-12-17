@@ -1,13 +1,15 @@
-﻿using LAGOON.Constants;
+using LAGOON.Constants;
 using LAGOON.Data;
 using LAGOON.Models;
 using LAGOON.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace LAGOON.Controllers
 {
+    [Authorize(Policy = AppConstants.ApprovedVendorPolicy)]
     public class VendorController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -24,56 +26,52 @@ namespace LAGOON.Controllers
             _orderStatusService = orderStatusService;
         }
 
-        private async Task<(string Status, Stall? Stall)> ResolveVendorStallAsync()
+        private async Task<Stall?> GetVendorStallAsync()
         {
-            string? testStatus = Request.Query["status"].FirstOrDefault()?.ToLower();
-            if (testStatus == "pending" || testStatus == "unauthorized")
+            var userId = _userManager.GetUserId(User);
+            if (string.IsNullOrEmpty(userId))
             {
-                return (testStatus, null);
+                return null;
             }
 
-            ApplicationUser? user = null;
-            if (User?.Identity?.IsAuthenticated == true)
+            var stall = await _context.Stalls.FirstOrDefaultAsync(s => s.OwnerUserId == userId);
+            if (stall != null)
             {
-                if (!User.IsInRole(AppConstants.VendorRole))
-                {
-                    return ("unauthorized", null);
-                }
-                user = await _userManager.GetUserAsync(User);
-            }
-            else
-            {
-                user = await _userManager.FindByEmailAsync("vendor1@lagoon.pup.edu.ph");
+                return stall;
             }
 
-            if (user == null)
+            var application = await _context.VendorApplications
+                .FirstOrDefaultAsync(a => a.UserId == userId && a.Status == VendorApplicationStatus.Approved);
+
+            if (application == null)
             {
-                return ("unauthorized", null);
+                return null;
             }
 
-            var stall = await _context.Stalls.FirstOrDefaultAsync(s => s.OwnerUserId == user.Id);
-            if (stall == null)
+            stall = new Stall
             {
-                return ("unauthorized", null);
-            }
+                OwnerUserId = userId,
+                Name = application.StallName,
+                IsOpen = false
+            };
 
-            if (!stall.IsApproved)
-            {
-                return ("pending", null);
-            }
-
-            return ("approved", stall);
+            _context.Stalls.Add(stall);
+            await _context.SaveChangesAsync();
+            return stall;
         }
 
-        // GET: /Vendor
+        private static string FormatPhilippineTime(DateTime utc)
+        {
+            return utc.AddHours(AppConstants.PhilippineUtcOffsetHours).ToString("hh:mm tt");
+        }
+
         public async Task<IActionResult> Index()
         {
-            var (status, stall) = await ResolveVendorStallAsync();
-            if (status == "pending") return View("PendingApproval");
-            if (status == "unauthorized" || stall == null) return View("UnauthorizedAccess");
+            var stall = await GetVendorStallAsync();
+            if (stall == null) return View("UnauthorizedAccess");
 
             var incomingOrders = await _context.Orders
-                .Include(o => o.Items)
+                .Include(o => o.OrderItems)
                 .Where(o => o.StallId == stall.Id
                     && o.Status != AppConstants.OrderStatus.Completed
                     && o.Status != AppConstants.OrderStatus.Rejected
@@ -92,12 +90,11 @@ namespace LAGOON.Controllers
             return View(incomingOrders);
         }
 
-        // GET: /Vendor/GetIncomingOrders (JSON endpoint for periodic polling)
         [HttpGet]
         public async Task<IActionResult> GetIncomingOrders(int? stallId)
         {
-            var (status, stall) = await ResolveVendorStallAsync();
-            if (status != "approved" || stall == null)
+            var stall = await GetVendorStallAsync();
+            if (stall == null)
             {
                 return Forbid();
             }
@@ -108,7 +105,7 @@ namespace LAGOON.Controllers
             }
 
             var rawOrders = await _context.Orders
-                .Include(o => o.Items)
+                .Include(o => o.OrderItems)
                 .Where(o => o.StallId == stall.Id
                     && o.Status != AppConstants.OrderStatus.Completed
                     && o.Status != AppConstants.OrderStatus.Rejected
@@ -136,11 +133,11 @@ namespace LAGOON.Controllers
                     customerNotes = o.CustomerNotes ?? "",
                     totalAmount = o.TotalAmount,
                     status = o.Status,
-                    createdAt = o.CreatedAt.ToLocalTime().ToString("hh:mm tt"),
-                    readyAt = o.ReadyAt.HasValue ? o.ReadyAt.Value.ToLocalTime().ToString("hh:mm tt") : "",
+                    createdAt = FormatPhilippineTime(o.CreatedAt),
+                    readyAt = o.ReadyAt.HasValue ? FormatPhilippineTime(o.ReadyAt.Value) : "",
                     isNoShowEligible,
                     minutesUntilNoShow = minutesRemaining,
-                    items = o.Items.Select(i => new
+                    items = o.OrderItems.Select(i => new
                     {
                         productName = i.ProductName,
                         quantity = i.Quantity,
@@ -158,13 +155,12 @@ namespace LAGOON.Controllers
             });
         }
 
-        // POST: /Vendor/UpdateOrderStatus (Issues #15 & #19: Accept, Reject, Ready, Complete, Cancel No-Show)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UpdateOrderStatus(int orderId, string targetStatus, string? reason = null)
         {
-            var (status, stall) = await ResolveVendorStallAsync();
-            if (status != "approved" || stall == null)
+            var stall = await GetVendorStallAsync();
+            if (stall == null)
             {
                 return Forbid();
             }
@@ -193,23 +189,22 @@ namespace LAGOON.Controllers
                 success = true,
                 message,
                 newStatus = order.Status,
-                readyAt = order.ReadyAt?.ToLocalTime().ToString("hh:mm tt") ?? "",
+                readyAt = order.ReadyAt.HasValue ? FormatPhilippineTime(order.ReadyAt.Value) : "",
                 cancellationReason = order.CancellationReason ?? ""
             });
         }
 
-        // GET: /Vendor/OrderDetails/5
         [HttpGet]
         public async Task<IActionResult> OrderDetails(int id)
         {
-            var (status, stall) = await ResolveVendorStallAsync();
-            if (status != "approved" || stall == null)
+            var stall = await GetVendorStallAsync();
+            if (stall == null)
             {
                 return Forbid();
             }
 
             var order = await _context.Orders
-                .Include(o => o.Items)
+                .Include(o => o.OrderItems)
                 .FirstOrDefaultAsync(o => o.Id == id);
 
             if (order == null)
@@ -232,15 +227,14 @@ namespace LAGOON.Controllers
                 order.Status,
                 order.ReadyAt,
                 order.CancellationReason,
-                Items = order.Items.Select(i => new { i.ProductName, i.Quantity, i.UnitPrice })
+                Items = order.OrderItems.Select(i => new { i.ProductName, i.Quantity, i.UnitPrice })
             });
         }
 
-        // GET: /Vendor/Menu
         public async Task<IActionResult> Menu()
         {
-            var (status, stall) = await ResolveVendorStallAsync();
-            if (status != "approved" || stall == null) return RedirectToAction(nameof(Index), new { status });
+            var stall = await GetVendorStallAsync();
+            if (stall == null) return View("UnauthorizedAccess");
 
             var items = await _context.MenuItems
                 .Where(m => m.StallId == stall.Id)
@@ -253,13 +247,12 @@ namespace LAGOON.Controllers
             return View(items);
         }
 
-        // POST: /Vendor/CreateMenuItem
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreateMenuItem(string name, string? description, decimal price, bool isAvailable = true)
         {
-            var (status, stall) = await ResolveVendorStallAsync();
-            if (status != "approved" || stall == null) return Forbid();
+            var stall = await GetVendorStallAsync();
+            if (stall == null) return Forbid();
 
             if (string.IsNullOrWhiteSpace(name) || name.Trim().Length > 100)
             {
@@ -293,17 +286,23 @@ namespace LAGOON.Controllers
             {
                 success = true,
                 message = $"'{item.Name}' has been added to your menu.",
-                item
+                item = new
+                {
+                    item.Id,
+                    item.Name,
+                    item.Description,
+                    item.Price,
+                    item.IsAvailable
+                }
             });
         }
 
-        // POST: /Vendor/UpdateMenuItem
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UpdateMenuItem(int id, string name, string? description, decimal price, bool isAvailable)
         {
-            var (status, stall) = await ResolveVendorStallAsync();
-            if (status != "approved" || stall == null) return Forbid();
+            var stall = await GetVendorStallAsync();
+            if (stall == null) return Forbid();
 
             var item = await _context.MenuItems.FirstOrDefaultAsync(m => m.Id == id);
             if (item == null) return NotFound(new { success = false, message = "Menu item not found." });
@@ -339,13 +338,12 @@ namespace LAGOON.Controllers
             });
         }
 
-        // POST: /Vendor/ToggleMenuItemAvailability
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ToggleMenuItemAvailability(int id)
         {
-            var (status, stall) = await ResolveVendorStallAsync();
-            if (status != "approved" || stall == null) return Forbid();
+            var stall = await GetVendorStallAsync();
+            if (stall == null) return Forbid();
 
             var item = await _context.MenuItems.FirstOrDefaultAsync(m => m.Id == id);
             if (item == null) return NotFound(new { success = false, message = "Menu item not found." });
@@ -365,13 +363,12 @@ namespace LAGOON.Controllers
             });
         }
 
-        // POST: /Vendor/DeleteMenuItem
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteMenuItem(int id)
         {
-            var (status, stall) = await ResolveVendorStallAsync();
-            if (status != "approved" || stall == null) return Forbid();
+            var stall = await GetVendorStallAsync();
+            if (stall == null) return Forbid();
 
             var item = await _context.MenuItems.FirstOrDefaultAsync(m => m.Id == id);
             if (item == null) return NotFound(new { success = false, message = "Menu item not found." });
@@ -387,11 +384,10 @@ namespace LAGOON.Controllers
             });
         }
 
-        // GET: /Vendor/Availability
         public async Task<IActionResult> Availability()
         {
-            var (status, stall) = await ResolveVendorStallAsync();
-            if (status != "approved" || stall == null) return RedirectToAction(nameof(Index), new { status });
+            var stall = await GetVendorStallAsync();
+            if (stall == null) return View("UnauthorizedAccess");
 
             ViewData["Title"] = "Stall Availability";
             ViewData["StallName"] = stall.Name;
@@ -399,15 +395,13 @@ namespace LAGOON.Controllers
             return View(stall);
         }
 
-        // POST: /Vendor/ToggleStallAvailability (Issue #21)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> ToggleStallAvailability(int stallId, bool isOpen)
         {
-            var (status, stall) = await ResolveVendorStallAsync();
-            if (status != "approved" || stall == null) return Forbid();
+            var stall = await GetVendorStallAsync();
+            if (stall == null) return Forbid();
 
-            // Enforce ownership: vendor can only modify their own stall
             if (stall.Id != stallId)
             {
                 return Forbid();
