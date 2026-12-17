@@ -1,22 +1,118 @@
-﻿@{
+﻿@model LAGOON.Models.Stall
+@{
     Layout = "_VendorLayout";
     ViewData["Title"] = "Stall Availability";
-    bool isStallOpen = (bool)(ViewData["IsStallOpen"] ?? false);
 }
 
-<div class="card shadow-sm">
-    <div class="card-header bg-white">
-        <h2 class="h5 mb-0">Stall Operating Status</h2>
-    </div>
-    <div class="card-body">
-        <div class="form-check form-switch mb-3">
-            <input class="form-check-input" type="checkbox" id="stallTogglePlaceholder" @(isStallOpen ? "checked" : "") disabled>
-            <label class="form-check-label" for="stallTogglePlaceholder">
-                Accepting Customer Orders (Toggle logic coming in Week 2 - Issue #24)
-            </label>
+@Html.AntiForgeryToken()
+
+<div id="availabilityAlert" class="alert d-none alert-dismissible fade show" role="alert">
+    <span id="availabilityAlertMessage"></span>
+    <button type="button" class="btn-close" aria-label="Close" onclick="this.parentElement.classList.add('d-none')"></button>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="h5 mb-0">Stall Availability Control</h2>
+                    <small class="text-muted">Control whether @Model.Name is currently accepting new pre-orders.</small>
+                </div>
+                <span id="statusBadge" class="badge @(Model.IsOpen ? "bg-success" : "bg-danger") fs-6">
+                    @(Model.IsOpen ? "Open" : "Closed")
+                </span>
+            </div>
+            <div class="card-body">
+                <p id="statusDescription" class="mb-4">
+                    @if (Model.IsOpen)
+                    {
+                        <span>Your stall is currently <strong>OPEN</strong>. Customers can browse your menu and place new pre-orders.</span>
+                    }
+                    else
+                    {
+                        <span>Your stall is currently <strong>CLOSED</strong>. Customers can view your stall status, but cannot place new pre-orders.</span>
+                    }
+                </p>
+
+                <div class="d-flex gap-2">
+                    <button type="button"
+                            class="btn btn-success"
+                            id="openStallBtn"
+                            onclick="setStallStatus(@Model.Id, true)"
+                        @(Model.IsOpen ? "disabled" : "")>
+                        Open Stall
+                    </button>
+                    <button type="button"
+                            class="btn btn-danger"
+                            id="closeStallBtn"
+                            onclick="setStallStatus(@Model.Id, false)"
+                        @(!Model.IsOpen ? "disabled" : "")>
+                        Close Stall
+                    </button>
+                </div>
+            </div>
         </div>
-        <a asp-controller="Vendor" asp-action="Index" class="btn btn-outline-secondary btn-sm">
-            &larr; Back to Dashboard
-        </a>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white">
+                <h2 class="h5 mb-0">Important Notes</h2>
+            </div>
+            <div class="card-body">
+                <ul class="small text-muted mb-0 ps-3">
+                    <li class="mb-2">Only the authorized owner of <strong>@Model.Name</strong> can change this status.</li>
+                    <li class="mb-2">When closed, new pre-orders are blocked server-side and customers will see your stall as closed.</li>
+                    <li>Existing active orders in your queue can still be processed and completed.</li>
+                </ul>
+            </div>
+        </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        const alertBox = document.getElementById("availabilityAlert");
+        const alertMsg = document.getElementById("availabilityAlertMessage");
+
+        function showAlert(message, isSuccess) {
+            alertBox.className = `alert alert-dismissible fade show ${isSuccess ? "alert-success" : "alert-danger"}`;
+            alertMsg.textContent = message;
+        }
+
+        async function setStallStatus(stallId, isOpen) {
+            const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+            const token = tokenInput ? tokenInput.value : "";
+
+            try {
+                const formData = new URLSearchParams();
+                formData.append("stallId", stallId);
+                formData.append("isOpen", isOpen);
+
+                const response = await fetch("/Vendor/ToggleStallAvailability", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded",
+                        "RequestVerificationToken": token
+                    },
+                    body: formData.toString()
+                });
+
+                const result = await response.json().catch(() => ({
+                    success: false,
+                    message: response.status === 403 ? "Access denied: you can only modify your own stall." : "Failed to update stall status."
+                }));
+
+                if (!response.ok || !result.success) {
+                    showAlert(result.message || "Could not update stall availability.", false);
+                    return;
+                }
+
+                window.location.reload();
+            } catch (err) {
+                showAlert("Network error while updating stall availability.", false);
+            }
+        }
+    </script>
+}

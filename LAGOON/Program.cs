@@ -22,7 +22,7 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
 builder.Services.AddControllersWithViews();
-
+builder.Services.AddScoped<LAGOON.Services.OrderStatusService>();
 var app = builder.Build();
 
 await RoleSeeder.SeedRolesAsync(app.Services);

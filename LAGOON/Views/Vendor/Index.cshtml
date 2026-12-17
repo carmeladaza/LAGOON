@@ -1,41 +1,134 @@
-﻿@{
+﻿@model IEnumerable<LAGOON.Models.Order>
+@using LAGOON.Constants
+@{
     Layout = "_VendorLayout";
     ViewData["Title"] = "Vendor Dashboard";
+    int pollingIntervalMs = (int)(ViewData["PollingIntervalMs"] ?? 10000);
+    int stallId = (int)(ViewData["StallId"] ?? 0);
 }
 
+@Html.AntiForgeryToken()
+
+<!-- Feedback Alert Banner (Issues #15 & #19) -->
+<div id="orderActionAlert" class="alert d-none alert-dismissible fade show" role="alert">
+    <span id="orderActionAlertMessage"></span>
+    <button type="button" class="btn-close" aria-label="Close" onclick="this.parentElement.classList.add('d-none')"></button>
+</div>
+
 <div class="row g-4">
-    <!-- Incoming Order Queue (Issues #15, #16, #17 - Week 3) -->
+    <!-- Incoming Order Queue & Fulfillment Actions (Issues #14, #15 & #19) -->
     <div class="col-12 col-lg-8">
         <div class="card shadow-sm h-100">
             <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                <h2 class="h5 mb-0">Incoming Order Queue</h2>
-                <span class="badge bg-primary">0 Active Orders</span>
+                <div>
+                    <h2 class="h5 mb-0">Incoming Order Queue</h2>
+                    <small class="text-muted" id="pollingStatusText">
+                        Auto-refreshing every @(pollingIntervalMs / 1000)s
+                    </small>
+                </div>
+                <span class="badge bg-primary" id="activeOrderCount">@Model.Count() Active Orders</span>
             </div>
             <div class="card-body">
                 <p class="text-muted small mb-3">
-                    Live queue (auto-refreshes every 10s). Workflow:
-                    <strong>Pending</strong> &rarr; <strong>Accepted</strong> &rarr;
-                    <strong>Preparing</strong> &rarr; <strong>Ready</strong> &rarr;
-                    <strong>Completed</strong> (at handover).
+                    Workflow: <strong>Pending</strong> &rarr; <strong>Preparing</strong> (Accept) / <strong>Rejected</strong> &rarr;
+                    <strong>Ready</strong> &rarr; <strong>Completed</strong> (handover) / <strong>Cancelled (No-Show)</strong> after @AppConstants.NoShowWaitingMinutes min.
                 </p>
 
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
                         <thead class="table-light">
                             <tr>
-                                <th>Order #</th>
-                                <th>Customer</th>
-                                <th>Items</th>
+                                <th>Ref #</th>
+                                <th>Customer &amp; Details</th>
+                                <th>Items &amp; Qty</th>
+                                <th>Total</th>
                                 <th>Status</th>
-                                <th>Action</th>
+                                <th class="text-end">Action</th>
                             </tr>
                         </thead>
-                        <tbody>
-                            <tr>
-                                <td colspan="5" class="text-center text-muted py-4">
-                                    No incoming orders yet. Live order queue will be integrated in Week 3.
-                                </td>
-                            </tr>
+                        <tbody id="incomingOrdersBody">
+                            @if (!Model.Any())
+                            {
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-4">
+                                        No incoming orders for your stall yet. Waiting for new orders...
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var order in Model)
+                                {
+                                    string badgeClass = order.Status switch
+                                    {
+                                        AppConstants.OrderStatus.Pending => "bg-warning text-dark",
+                                        AppConstants.OrderStatus.Preparing => "bg-primary",
+                                        AppConstants.OrderStatus.Ready => "bg-success",
+                                        _ => "bg-secondary"
+                                    };
+                                    <tr>
+                                        <td class="fw-semibold">
+                                            @order.ReferenceNumber
+                                            <div class="small text-muted">@order.CreatedAt.ToLocalTime().ToString("hh:mm tt")</div>
+                                        </td>
+                                        <td>
+                                            <div class="fw-medium">@order.CustomerName</div>
+                                            @if (!string.IsNullOrWhiteSpace(order.CustomerNotes))
+                                            {
+                                                <small class="text-muted fst-italic">Note: @order.CustomerNotes</small>
+                                            }
+                                        </td>
+                                        <td>
+                                            <ul class="list-unstyled mb-0 small">
+                                                @foreach (var item in order.Items)
+                                                {
+                                                    <li><strong>@item.Quantity&times;</strong> @item.ProductName</li>
+                                                }
+                                            </ul>
+                                        </td>
+                                        <td class="fw-semibold">&#8369;@order.TotalAmount.ToString("N2")</td>
+                                        <td>
+                                            <span class="badge @badgeClass">@order.Status</span>
+                                            @if (order.ReadyAt.HasValue)
+                                            {
+                                                <div class="small text-muted">Ready: @order.ReadyAt.Value.ToLocalTime().ToString("hh:mm tt")</div>
+                                            }
+                                        </td>
+                                        <td class="text-end">
+                                            @if (order.Status == AppConstants.OrderStatus.Pending)
+                                            {
+                                                <div class="btn-group btn-group-sm" role="group">
+                                                    <button type="button" class="btn btn-success" onclick="updateOrderStatus(@order.Id, '@AppConstants.OrderStatus.Preparing')">Accept</button>
+                                                    <button type="button" class="btn btn-outline-danger" onclick="updateOrderStatus(@order.Id, '@AppConstants.OrderStatus.Rejected')">Reject</button>
+                                                </div>
+                                            }
+                                            else if (order.Status == AppConstants.OrderStatus.Preparing)
+                                            {
+                                                <button type="button" class="btn btn-sm btn-primary" onclick="updateOrderStatus(@order.Id, '@AppConstants.OrderStatus.Ready')">Mark Ready</button>
+                                            }
+                                            else if (order.Status == AppConstants.OrderStatus.Ready)
+                                            {
+                                                var isNoShowEligible = order.ReadyAt.HasValue && (DateTime.UtcNow - order.ReadyAt.Value).TotalMinutes >= AppConstants.NoShowWaitingMinutes;
+                                                var minsLeft = order.ReadyAt.HasValue ? (int)Math.Ceiling(AppConstants.NoShowWaitingMinutes - (DateTime.UtcNow - order.ReadyAt.Value).TotalMinutes) : AppConstants.NoShowWaitingMinutes;
+
+                                                <div class="d-flex flex-column align-items-end gap-1">
+                                                    <div class="btn-group btn-group-sm" role="group">
+                                                        <button type="button" class="btn btn-dark" onclick="updateOrderStatus(@order.Id, '@AppConstants.OrderStatus.Completed')">Complete Handover</button>
+                                                        @if (isNoShowEligible)
+                                                        {
+                                                            <button type="button" class="btn btn-outline-danger" onclick="updateOrderStatus(@order.Id, '@AppConstants.OrderStatus.Cancelled', '@AppConstants.CancellationReasons.NoShow')">Cancel (No-Show)</button>
+                                                        }
+                                                    </div>
+                                                    @if (!isNoShowEligible)
+                                                    {
+                                                        <small class="text-muted">No-Show available in @minsLeft min</small>
+                                                    }
+                                                </div>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
                         </tbody>
                     </table>
                 </div>
@@ -43,7 +136,7 @@
         </div>
     </div>
 
-    <!-- Menu Management & Stall Controls Summary (Issues #22, #23, #24 - Week 2) -->
+    <!-- Menu Management & Stall Controls Summary -->
     <div class="col-12 col-lg-4">
         <div class="card shadow-sm h-100">
             <div class="card-header bg-white">
@@ -57,11 +150,11 @@
                     <ul class="list-group list-group-flush mb-3">
                         <li class="list-group-item d-flex justify-content-between align-items-center px-0">
                             Total Menu Items
-                            <span class="badge bg-secondary rounded-pill">0</span>
+                            <span class="badge bg-secondary rounded-pill">@(ViewData["TotalMenuItems"] ?? 0)</span>
                         </li>
                         <li class="list-group-item d-flex justify-content-between align-items-center px-0">
                             Marked Sold Out
-                            <span class="badge bg-warning text-dark rounded-pill">0</span>
+                            <span class="badge bg-warning text-dark rounded-pill">@(ViewData["SoldOutMenuItems"] ?? 0)</span>
                         </li>
                     </ul>
                 </div>
@@ -78,3 +171,173 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        const pollingIntervalMs = @pollingIntervalMs;
+        const stallId = @stallId;
+        const tbody = document.getElementById("incomingOrdersBody");
+        const countBadge = document.getElementById("activeOrderCount");
+        const statusText = document.getElementById("pollingStatusText");
+        const alertBox = document.getElementById("orderActionAlert");
+        const alertMsg = document.getElementById("orderActionAlertMessage");
+
+        function showFeedback(message, isSuccess) {
+            alertBox.className = `alert alert-dismissible fade show ${isSuccess ? "alert-success" : "alert-danger"}`;
+            alertMsg.textContent = message;
+        }
+
+        function getStatusBadgeClass(status) {
+            switch (status) {
+                case "Pending": return "bg-warning text-dark";
+                case "Preparing": return "bg-primary";
+                case "Ready": return "bg-success";
+                default: return "bg-secondary";
+            }
+        }
+
+        function renderActionButtons(order) {
+            if (order.status === "Pending") {
+                return `
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" class="btn btn-success" onclick="updateOrderStatus(${order.id}, 'Preparing')">Accept</button>
+                                        <button type="button" class="btn btn-outline-danger" onclick="updateOrderStatus(${order.id}, 'Rejected')">Reject</button>
+                                    </div>`;
+            }
+            if (order.status === "Preparing") {
+                return `<button type="button" class="btn btn-sm btn-primary" onclick="updateOrderStatus(${order.id}, 'Ready')">Mark Ready</button>`;
+            }
+            if (order.status === "Ready") {
+                const noShowBtn = order.isNoShowEligible
+                    ? `<button type="button" class="btn btn-outline-danger" onclick="updateOrderStatus(${order.id}, 'Cancelled', 'No-Show')">Cancel (No-Show)</button>`
+                    : "";
+                const waitHint = !order.isNoShowEligible
+                    ? `<small class="text-muted">No-Show available in ${order.minutesUntilNoShow} min</small>`
+                    : "";
+                return `
+                                    <div class="d-flex flex-column align-items-end gap-1">
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <button type="button" class="btn btn-dark" onclick="updateOrderStatus(${order.id}, 'Completed')">Complete Handover</button>
+                                            ${noShowBtn}
+                                        </div>
+                                        ${waitHint}
+                                    </div>`;
+            }
+            return "";
+        }
+
+        function escapeHtml(str) {
+            if (!str) return "";
+            const div = document.createElement("div");
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        async function updateOrderStatus(orderId, targetStatus, reason = null) {
+            const tokenInput = document.querySelector('input[name="__RequestVerificationToken"]');
+            const token = tokenInput ? tokenInput.value : "";
+
+            try {
+                const formData = new URLSearchParams();
+                formData.append("orderId", orderId);
+                formData.append("targetStatus", targetStatus);
+                if (reason) {
+                    formData.append("reason", reason);
+                }
+
+                const response = await fetch("/Vendor/UpdateOrderStatus", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded",
+                        "RequestVerificationToken": token
+                    },
+                    body: formData.toString()
+                });
+
+                const result = await response.json().catch(() => ({
+                    success: false,
+                    message: response.status === 403 ? "Access denied: order belongs to another stall." : "Invalid status update."
+                }));
+
+                if (!response.ok || !result.success) {
+                    showFeedback(result.message || "Action rejected by server.", false);
+                    return;
+                }
+
+                showFeedback(result.message, true);
+                await pollIncomingOrders();
+            } catch (err) {
+                showFeedback("Network error while updating order status.", false);
+            }
+        }
+
+        async function pollIncomingOrders() {
+            try {
+                const response = await fetch(`/Vendor/GetIncomingOrders?stallId=${stallId}`, {
+                    headers: { "Accept": "application/json" }
+                });
+
+                if (!response.ok) {
+                    statusText.textContent = "Access restricted or session expired.";
+                    return;
+                }
+
+                const data = await response.json();
+                countBadge.textContent = `${data.count} Active Orders`;
+
+                if (!data.orders || data.orders.length === 0) {
+                    tbody.innerHTML = `
+                                        <tr>
+                                            <td colspan="6" class="text-center text-muted py-4">
+                                                No incoming orders for your stall yet. Waiting for new orders...
+                                            </td>
+                                        </tr>`;
+                } else {
+                    tbody.innerHTML = data.orders.map(order => {
+                        const itemsHtml = order.items.map(item =>
+                            `<li><strong>${item.quantity}&times;</strong> ${escapeHtml(item.productName)}</li>`
+                        ).join("");
+
+                        const notesHtml = order.customerNotes
+                            ? `<small class="text-muted fst-italic">Note: ${escapeHtml(order.customerNotes)}</small>`
+                            : "";
+
+                        const readyHtml = order.readyAt
+                            ? `<div class="small text-muted">Ready: ${escapeHtml(order.readyAt)}</div>`
+                            : "";
+
+                        return `
+                                            <tr>
+                                                <td class="fw-semibold">
+                                                    ${escapeHtml(order.referenceNumber)}
+                                                    <div class="small text-muted">${escapeHtml(order.createdAt)}</div>
+                                                </td>
+                                                <td>
+                                                    <div class="fw-medium">${escapeHtml(order.customerName)}</div>
+                                                    ${notesHtml}
+                                                </td>
+                                                <td>
+                                                    <ul class="list-unstyled mb-0 small">${itemsHtml}</ul>
+                                                </td>
+                                                <td class="fw-semibold">&#8369;${Number(order.totalAmount).toFixed(2)}</td>
+                                                <td>
+                                                    <span class="badge ${getStatusBadgeClass(order.status)}">${escapeHtml(order.status)}</span>
+                                                    ${readyHtml}
+                                                </td>
+                                                <td class="text-end">
+                                                    ${renderActionButtons(order)}
+                                                </td>
+                                            </tr>`;
+                    }).join("");
+                }
+
+                const now = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+                statusText.textContent = `Live queue • Last synced at ${now}`;
+            } catch (err) {
+                statusText.textContent = "Reconnecting to order queue...";
+            }
+        }
+
+        setInterval(pollIncomingOrders, pollingIntervalMs);
+    </script>
+}

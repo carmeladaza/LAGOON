@@ -10,5 +10,18 @@ namespace LAGOON.Data
             : base(options)
         {
         }
+        public DbSet<MenuItem> MenuItems { get; set; }
+        public DbSet<Stall> Stalls => Set<Stall>();
+        public DbSet<Order> Orders => Set<Order>();
+        public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+
+        protected override void OnModelCreating(ModelBuilder builder)
+        {
+            base.OnModelCreating(builder);
+
+            builder.Entity<Order>()
+                .HasIndex(o => o.ReferenceNumber)
+                .IsUnique();
+        }
     }
-}   
+}
