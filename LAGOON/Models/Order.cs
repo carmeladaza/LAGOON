@@ -14,6 +14,7 @@ namespace LAGOON.Models
 
         [Required]
         public string CustomerId { get; set; } = string.Empty;
+        public ApplicationUser? Customer { get; set; }
 
         [Required]
         [MaxLength(120)]
@@ -53,6 +54,6 @@ namespace LAGOON.Models
 
         public DateTime? CancelledAt { get; set; }
 
-        public ICollection<OrderItem> Items { get; set; } = new List<OrderItem>();
+        public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
     }
 }
