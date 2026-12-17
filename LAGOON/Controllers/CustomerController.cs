@@ -233,6 +233,44 @@ namespace LAGOON.Controllers
             }
 
             return View(order);
+
+
+        }
+
+        // GET: /Customer/OrderStatus?referenceNumber=LGN-20261214-1234
+        [HttpGet]
+        public async Task<IActionResult> OrderStatus(string referenceNumber)
+        {
+            if (string.IsNullOrWhiteSpace(referenceNumber))
+            {
+                return BadRequest(new { message = "Reference number is required." });
+            }
+
+            var customerId = GetCurrentCustomerId();
+
+            var orderStatus = await _context.Orders
+                .AsNoTracking()
+                .Where(o => o.ReferenceNumber == referenceNumber && o.CustomerId == customerId)
+                .Select(o => o.Status)
+                .FirstOrDefaultAsync();
+
+            if (orderStatus == null)
+            {
+                return NotFound();
+            }
+
+            var terminalStatuses = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "Completed",
+        "Rejected",
+        "Cancelled"
+    };
+
+            return Json(new
+            {
+                status = orderStatus,
+                isTerminal = terminalStatuses.Contains(orderStatus)
+            });
         }
 
         // Uses authenticated user's NameIdentifier claim (throws if missing since controller requires StudentStaffPolicy)
