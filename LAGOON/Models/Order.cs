@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using LAGOON.Constants;
 
@@ -12,14 +12,20 @@ namespace LAGOON.Models
         [MaxLength(32)]
         public string ReferenceNumber { get; set; } = string.Empty;
 
+        [Required]
+        public string CustomerId { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(120)]
+        public string CustomerName { get; set; } = string.Empty;
+
         public int StallId { get; set; }
 
         [ForeignKey(nameof(StallId))]
         public Stall? Stall { get; set; }
 
-        [Required]
         [MaxLength(120)]
-        public string CustomerName { get; set; } = string.Empty;
+        public string StallName { get; set; } = string.Empty;
 
         [MaxLength(250)]
         public string? CustomerNotes { get; set; }
@@ -31,6 +37,10 @@ namespace LAGOON.Models
         [Required]
         [MaxLength(30)]
         public string Status { get; set; } = AppConstants.OrderStatus.Pending;
+
+        [Required]
+        [MaxLength(50)]
+        public string PaymentMethod { get; set; } = "Over-the-Counter Cash upon Pickup";
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
@@ -44,24 +54,5 @@ namespace LAGOON.Models
         public DateTime? CancelledAt { get; set; }
 
         public ICollection<OrderItem> Items { get; set; } = new List<OrderItem>();
-    }
-
-    public class OrderItem
-    {
-        public int Id { get; set; }
-
-        public int OrderId { get; set; }
-
-        [ForeignKey(nameof(OrderId))]
-        public Order? Order { get; set; }
-
-        [Required]
-        [MaxLength(120)]
-        public string ProductName { get; set; } = string.Empty;
-
-        public int Quantity { get; set; }
-
-        [Column(TypeName = "decimal(10,2)")]
-        public decimal UnitPrice { get; set; }
     }
 }
