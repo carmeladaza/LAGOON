@@ -14,14 +14,36 @@ namespace LAGOON.Data
             var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
             var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
-            if (!await roleManager.RoleExistsAsync(AppConstants.StudentStaffRole))
+            string[] roles = { AppConstants.StudentStaffRole, AppConstants.VendorRole, AppConstants.AdminRole };
+            foreach (var role in roles)
             {
-                await roleManager.CreateAsync(new IdentityRole(AppConstants.StudentStaffRole));
+                if (!await roleManager.RoleExistsAsync(role))
+                {
+                    await roleManager.CreateAsync(new IdentityRole(role));
+                }
             }
 
-            if (!await roleManager.RoleExistsAsync(AppConstants.VendorRole))
+            // Admin account comes from user secrets (SeedAdmin:Email / SeedAdmin:Password), never appsettings.json.
+            var config = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+            var adminEmail = config["SeedAdmin:Email"];
+            var adminPassword = config["SeedAdmin:Password"];
+
+            if (!string.IsNullOrEmpty(adminEmail) && !string.IsNullOrEmpty(adminPassword)
+                && await userManager.FindByEmailAsync(adminEmail) == null)
             {
-                await roleManager.CreateAsync(new IdentityRole(AppConstants.VendorRole));
+                var admin = new ApplicationUser
+                {
+                    FullName = "System Admin",
+                    Email = adminEmail,
+                    UserName = adminEmail,
+                    EmailConfirmed = true
+                };
+
+                var result = await userManager.CreateAsync(admin, adminPassword);
+                if (result.Succeeded)
+                {
+                    await userManager.AddToRoleAsync(admin, AppConstants.AdminRole);
+                }
             }
 
             // Seed default demo vendor account

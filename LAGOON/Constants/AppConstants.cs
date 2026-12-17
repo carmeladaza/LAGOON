@@ -5,6 +5,8 @@ namespace LAGOON.Constants
         public const string PupEmailDomain = "iskolarngbayan.pup.edu.ph";
         public const string StudentStaffRole = "Student/Staff";
         public const string VendorRole = "Vendor";
+        public const string AdminPolicy = "AdminPolicy";
+        public const string StudentStaffPolicy = "StudentStaffPolicy";
 
         // Shared polling interval across Vendor Queue & Customer Order Tracking (10 seconds)
         public const int OrderPollingIntervalMs = 10000;
@@ -22,6 +24,18 @@ namespace LAGOON.Constants
             public const string Rejected = "Rejected";
             public const string Cancelled = "Cancelled";
         }
+
+        public const string AdminRole = "Admin";
+        public const string ApprovedVendorPolicy = "ApprovedVendorPolicy";
+
+        public static readonly string[] StallCategories = new[]
+        {
+    "Silog & Rice Meals",
+    "Snacks & Street Food",
+    "Beverages & Milktea",
+    "Desserts & Pastries",
+    "Others"
+};
 
         public static class CancellationReasons
         {

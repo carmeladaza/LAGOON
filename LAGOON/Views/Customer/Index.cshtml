@@ -1,0 +1,145 @@
+﻿@{
+    ViewData["Title"] = "Student & Staff Home";
+    // TODO: Replace static mock data (Stalls, Announcements, Campus Activities) with EF Core database models once Issues #2, #25, and #27 are merged.
+}
+
+<div class="container py-4">
+    <!-- Hero / Welcome Header & Quick Navigation -->
+    <div class="p-4 p-md-5 mb-4 rounded-3 bg-light border">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <span class="badge bg-primary mb-2">Student &amp; Staff Portal</span>
+                <h1 class="display-6 fw-bold">Welcome to LAGOON</h1>
+                <p class="lead text-muted mb-3">
+                    Browse campus food stalls, track your orders in real time, and stay updated on campus announcements and activities.
+                </p>
+                <!-- Navigation to main customer features -->
+                <div class="d-flex flex-wrap gap-2">
+                    <a asp-controller="Customer" asp-action="Stalls" class="btn btn-primary">
+                        Browse Stalls
+                    </a>
+                    <a asp-controller="Order" asp-action="Track" class="btn btn-outline-primary">Track My Order</a>
+                    <a href="#campus-activities" class="btn btn-outline-secondary">Activity Listings</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 1: Food Stalls -->
+    @* TODO: Bind to Stall model from database *@
+    <section id="food-stalls" class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h2 class="h4 fw-bold mb-0">Featured Food Stalls</h2>
+                <small class="text-muted">Explore available stalls and view their daily menus</small>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">Lagoon Sisig &amp; Rice</h5>
+                            <span class="badge bg-success">Open</span>
+                        </div>
+                        <p class="card-text text-muted small">Sizzling pork and chicken meals, budget rice bowls, and refreshments.</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-top-0">
+                        <a asp-controller="Customer" asp-action="Menu" asp-route-id="1" class="btn btn-outline-primary btn-sm">
+                            View Menu
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">Kape &amp; Merienda Corner</h5>
+                            <span class="badge bg-success">Open</span>
+                        </div>
+                        <p class="card-text text-muted small">Iced coffee, pandesal sandwiches, turon, and afternoon snacks.</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-top-0">
+                        <a asp-controller="Customer" asp-action="Menu" asp-route-id="2" class="btn btn-outline-primary btn-sm">
+                            View Menu
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">Noodle &amp; Dimsum House</h5>
+                            <span class="badge bg-secondary">Closed</span>
+                        </div>
+                        <p class="card-text text-muted small">Steamed siomai, mami noodle soup, and combo platters.</p>
+                    </div>
+                    <div class="card-footer bg-transparent border-top-0">
+                        <a asp-controller="Customer" asp-action="Menu" asp-route-id="3" class="btn btn-outline-secondary btn-sm">
+                            View Menu
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="row g-4">
+        <!-- Section 2: Announcements -->
+        @* TODO: Bind to Announcement model (Issue #27) *@
+        <section id="announcements" class="col-lg-6">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h4 fw-bold mb-0">Announcements</h2>
+                <span class="badge bg-info text-dark">Latest Updates</span>
+            </div>
+
+            <div class="list-group shadow-sm">
+                <div class="list-group-item">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1 fw-bold">Extended Canteen Operating Hours</h6>
+                        <small class="text-muted">Today</small>
+                    </div>
+                    <p class="mb-1 small text-muted">Selected Lagoon food stalls will remain open until 7:00 PM during exam week.</p>
+                </div>
+                <div class="list-group-item">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1 fw-bold">Cashless Pickup Lane Now Available</h6>
+                        <small class="text-muted">2 days ago</small>
+                    </div>
+                    <p class="mb-1 small text-muted">Pre-order online and use the express counter to skip the lunch rush queue.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Campus Activities -->
+        @* TODO: Bind to Event/Latag model (Issue #25) *@
+        <section id="campus-activities" class="col-lg-6">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h4 fw-bold mb-0">Campus Activities</h2>
+                <a asp-controller="Activity" asp-action="Index" class="btn btn-sm btn-outline-secondary">All Activities &rarr;</a>
+            </div>
+
+            <div class="list-group shadow-sm">
+                <div class="list-group-item">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1 fw-bold">CCIS Tech &amp; Org Fair</h6>
+                        <span class="badge bg-warning text-dark">Upcoming</span>
+                    </div>
+                    <p class="mb-1 small text-muted">Visit student organization booths and grab exclusive food stall vouchers.</p>
+                </div>
+                <div class="list-group-item">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h6 class="mb-1 fw-bold">University Foundation Week</h6>
+                        <span class="badge bg-light text-dark border">This Month</span>
+                    </div>
+                    <p class="mb-1 small text-muted">Cultural performances, intramurals, and pop-up food booths around the Lagoon.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+</div>

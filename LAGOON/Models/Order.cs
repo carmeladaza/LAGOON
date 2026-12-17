@@ -22,6 +22,14 @@ namespace LAGOON.Models
         public string CustomerName { get; set; } = string.Empty;
 
         [MaxLength(250)]
+
+        [Required]
+        public string CustomerId { get; set; } = string.Empty;
+
+        [MaxLength(120)]
+        public string StallName { get; set; } = string.Empty;
+
+        public string PaymentMethod { get; set; } = "Over-the-Counter Cash upon Pickup";
         public string? CustomerNotes { get; set; }
 
         [Column(TypeName = "decimal(10,2)")]
@@ -44,24 +52,5 @@ namespace LAGOON.Models
         public DateTime? CancelledAt { get; set; }
 
         public ICollection<OrderItem> Items { get; set; } = new List<OrderItem>();
-    }
-
-    public class OrderItem
-    {
-        public int Id { get; set; }
-
-        public int OrderId { get; set; }
-
-        [ForeignKey(nameof(OrderId))]
-        public Order? Order { get; set; }
-
-        [Required]
-        [MaxLength(120)]
-        public string ProductName { get; set; } = string.Empty;
-
-        public int Quantity { get; set; }
-
-        [Column(TypeName = "decimal(10,2)")]
-        public decimal UnitPrice { get; set; }
     }
 }

@@ -10,6 +10,7 @@ namespace LAGOON.Data
             : base(options)
         {
         }
+        public DbSet<VendorApplication> VendorApplications { get; set; }
         public DbSet<MenuItem> MenuItems { get; set; }
         public DbSet<Stall> Stalls => Set<Stall>();
         public DbSet<Order> Orders => Set<Order>();
