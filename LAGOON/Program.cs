@@ -44,6 +44,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 builder.Services.AddScoped<IAuthorizationHandler, ApprovedVendorHandler>();
+builder.Services.AddScoped<LAGOON.Services.OrderStatusService>();
 
 builder.Services.AddAuthorization(options =>
 {
