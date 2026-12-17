@@ -233,8 +233,6 @@ namespace LAGOON.Controllers
             }
 
             return View(order);
-
-
         }
 
         // GET: /Customer/OrderStatus?referenceNumber=LGN-20261214-1234
@@ -260,17 +258,55 @@ namespace LAGOON.Controllers
             }
 
             var terminalStatuses = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-    {
-        "Completed",
-        "Rejected",
-        "Cancelled"
-    };
+            {
+                "Completed",
+                "Rejected",
+                "Cancelled"
+            };
 
             return Json(new
             {
                 status = orderStatus,
                 isTerminal = terminalStatuses.Contains(orderStatus)
             });
+        }
+
+        // POST: /Customer/CancelOrder
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CancelOrder(string referenceNumber)
+        {
+            if (string.IsNullOrWhiteSpace(referenceNumber))
+            {
+                return RedirectToAction(nameof(Orders));
+            }
+
+            var customerId = GetCurrentCustomerId();
+
+            // Strict ownership check (prevents IDOR / unauthorized cancellation)
+            var order = await _context.Orders
+                .FirstOrDefaultAsync(o =>
+                    o.ReferenceNumber == referenceNumber &&
+                    o.CustomerId == customerId);
+
+            if (order == null)
+            {
+                return NotFound();
+            }
+
+            // Server-side validation: allow cancellation ONLY while status is Pending
+            if (!string.Equals(order.Status, "Pending", StringComparison.OrdinalIgnoreCase))
+            {
+                TempData["ErrorMessage"] = $"This order can no longer be cancelled because its status is already \"{order.Status}\".";
+                return RedirectToAction(nameof(OrderDetails), new { referenceNumber = order.ReferenceNumber });
+            }
+
+            // TODO: Route through shared order-status transition service once merged
+            order.Status = "Cancelled";
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Your pre-order has been cancelled.";
+            return RedirectToAction(nameof(OrderDetails), new { referenceNumber = order.ReferenceNumber });
         }
 
         // Uses authenticated user's NameIdentifier claim (throws if missing since controller requires StudentStaffPolicy)

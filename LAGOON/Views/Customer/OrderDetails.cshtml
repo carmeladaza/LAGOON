@@ -6,6 +6,7 @@
     bool isCancelled = status.Equals("Cancelled", StringComparison.OrdinalIgnoreCase);
     bool isRejected = status.Equals("Rejected", StringComparison.OrdinalIgnoreCase);
     bool isTerminal = isCancelled || isRejected || status.Equals("Completed", StringComparison.OrdinalIgnoreCase);
+    bool canCancel = status.Equals("Pending", StringComparison.OrdinalIgnoreCase);
 
     int currentStep = status.ToLowerInvariant() switch
     {
@@ -31,6 +32,21 @@
             &larr; Back to My Orders
         </a>
     </div>
+
+    @if (TempData["SuccessMessage"] is string successMsg)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @successMsg
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] is string errorMsg)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @errorMsg
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
 
     <!-- HEADER CARD -->
     <div class="card border-0 shadow-sm mb-4">
@@ -71,6 +87,20 @@
                     }
                     <div id="polling-indicator" class="text-muted small mt-1">
                         @(isTerminal ? "Final status reached." : "Auto-refreshing every 10s...")
+                    </div>
+
+                    <form id="cancel-order-form" asp-controller="Customer" asp-action="CancelOrder" method="post" class="mt-2"
+                          onsubmit="return confirm('Are you sure you want to cancel this pre-order?');">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="referenceNumber" value="@Model.ReferenceNumber" />
+                        <button id="cancel-order-btn" type="submit"
+                                class="btn btn-outline-danger btn-sm"
+                            @(canCancel ? "" : "disabled")>
+                            Cancel Order
+                        </button>
+                    </form>
+                    <div id="cancel-restriction-note" class="text-muted small mt-1 @(canCancel ? "d-none" : "")">
+                        Orders can only be cancelled while status is Pending.
                     </div>
                 </div>
             </div>
@@ -151,166 +181,4 @@
                             <th>Product</th>
                             <th class="text-end">Unit Price</th>
                             <th class="text-center">Qty</th>
-                            <th class="text-end">Subtotal</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var item in Model.OrderItems)
-                        {
-                            <tr>
-                                <td class="fw-semibold">@item.ProductName</td>
-                                <td class="text-end">&#8369;@item.UnitPrice.ToString("N2")</td>
-                                <td class="text-center">@item.Quantity</td>
-                                <td class="text-end fw-semibold">&#8369;@item.Subtotal.ToString("N2")</td>
-                            </tr>
-                        }
-                    </tbody>
-                    <tfoot class="table-light">
-                        <tr>
-                            <td colspan="3" class="text-end fw-bold fs-5">Total Amount Due upon Pickup</td>
-                            <td class="text-end fw-bold fs-5 text-primary">&#8369;@Model.TotalAmount.ToString("N2")</td>
-                        </tr>
-                    </tfoot>
-                </table>
-            </div>
-        </div>
-    </div>
-</div>
-
-@section Scripts {
-    <script>
-        (function () {
-            const POLL_INTERVAL_MS = 10000; // Team-agreed interval (10 seconds) - match vendor incoming-order queue
-            const referenceNumber = @Json.Serialize(Model.ReferenceNumber);
-            const statusUrl = `/Customer/OrderStatus?referenceNumber=${encodeURIComponent(referenceNumber)}`;
-            const isInitiallyTerminal = @Json.Serialize(isTerminal);
-
-            let currentStatus = @Json.Serialize(status);
-            let pollTimer = null;
-
-            const badgeEl = document.getElementById("order-status-badge");
-            const indicatorEl = document.getElementById("polling-indicator");
-            const errorAlertEl = document.getElementById("polling-error-alert");
-            const terminalAlertEl = document.getElementById("terminal-status-alert");
-            const stepperEl = document.getElementById("tracking-stepper");
-
-            function stopPolling(message) {
-                if (pollTimer !== null) {
-                    clearInterval(pollTimer);
-                    pollTimer = null;
-                }
-                if (indicatorEl && message) {
-                    indicatorEl.textContent = message;
-                }
-            }
-
-            function getStepNumber(statusText) {
-                switch ((statusText || "").toLowerCase()) {
-                    case "pending": return 1;
-                    case "preparing": return 2;
-                    case "ready for pickup": return 3;
-                    case "completed": return 4;
-                    default: return 1;
-                }
-            }
-
-            function updateBadge(statusText) {
-                if (!badgeEl) return;
-                const lower = (statusText || "").toLowerCase();
-                badgeEl.textContent = statusText;
-                badgeEl.className = "badge fs-6 px-3 py-2 ";
-
-                if (lower === "cancelled" || lower === "rejected") {
-                    badgeEl.className += "bg-danger";
-                } else if (lower === "ready for pickup") {
-                    badgeEl.className += "bg-success";
-                } else if (lower === "completed") {
-                    badgeEl.className += "bg-secondary";
-                } else if (lower === "preparing") {
-                    badgeEl.className += "bg-info text-dark";
-                } else {
-                    badgeEl.className += "bg-warning text-dark";
-                }
-            }
-
-            function updateUI(newStatus, isTerminal) {
-                const lower = (newStatus || "").toLowerCase();
-                updateBadge(newStatus);
-
-                if (lower === "cancelled" || lower === "rejected") {
-                    if (stepperEl) stepperEl.classList.add("d-none");
-                    if (terminalAlertEl) {
-                        terminalAlertEl.classList.remove("d-none");
-                        terminalAlertEl.innerHTML = lower === "rejected"
-                            ? "<strong>This pre-order was rejected by the stall.</strong> Please place a new pre-order or choose another stall."
-                            : "<strong>This pre-order was cancelled.</strong> Please place a new pre-order if you still wish to purchase from this stall.";
-                    }
-                } else {
-                    if (terminalAlertEl) terminalAlertEl.classList.add("d-none");
-                    if (stepperEl) {
-                        stepperEl.classList.remove("d-none");
-                        const stepNum = getStepNumber(newStatus);
-                        stepperEl.querySelectorAll("[data-step]").forEach(col => {
-                            const s = parseInt(col.getAttribute("data-step"), 10);
-                            const isDone = stepNum >= s;
-                            const isCurrent = stepNum === s;
-                            const card = col.querySelector(".step-card");
-                            const pill = col.querySelector(".step-badge");
-
-                            if (card) {
-                                card.className = "step-card p-3 rounded border h-100 " +
-                                    (isCurrent ? "border-primary bg-primary bg-opacity-10" : isDone ? "border-success bg-light" : "border-light bg-light opacity-50");
-                            }
-                            if (pill) {
-                                pill.className = "step-badge badge rounded-pill " + (isDone ? "bg-success" : "bg-secondary");
-                                pill.textContent = isDone ? "✓" : String(s);
-                            }
-                        });
-                    }
-                }
-
-                if (isTerminal) {
-                    stopPolling("Final status reached.");
-                }
-            }
-
-            async function pollOrderStatus() {
-                try {
-                    const response = await fetch(statusUrl, {
-                        method: "GET",
-                        headers: { "Accept": "application/json" },
-                        cache: "no-store"
-                    });
-
-                    if (response.status === 401 || response.status === 403 || response.status === 404) {
-                        stopPolling("Auto-refresh stopped.");
-                        return;
-                    }
-
-                    if (!response.ok) {
-                        throw new Error(`HTTP ${response.status}`);
-                    }
-
-                    const data = await response.json();
-                    if (errorAlertEl) errorAlertEl.classList.add("d-none");
-
-                    if (data.status && data.status !== currentStatus) {
-                        currentStatus = data.status;
-                        updateUI(data.status, Boolean(data.isTerminal));
-                    } else if (data.isTerminal) {
-                        stopPolling("Final status reached.");
-                    } else if (indicatorEl) {
-                        indicatorEl.textContent = `Live • Last checked ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
-                    }
-                } catch {
-                    if (errorAlertEl) errorAlertEl.classList.remove("d-none");
-                    if (indicatorEl) indicatorEl.textContent = "Connection issue • Retrying...";
-                }
-            }
-
-            if (!isInitiallyTerminal) {
-                pollTimer = setInterval(pollOrderStatus, POLL_INTERVAL_MS);
-            }
-        })();
-    </script>
-}
+                            <th class=" text-
