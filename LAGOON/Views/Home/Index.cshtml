@@ -1,25 +1,52 @@
-﻿@{
+﻿@using LAGOON.Constants
+@{
     ViewData["Title"] = "Home";
+    var isVendor = User.IsInRole(AppConstants.VendorRole);
 }
 
 <section class="landing-hero">
     <div class="landing-copy">
-        <p class="landing-eyebrow">PUP LAGOON · CAMPUS ORDERS · COMMUNITY</p>
-        <h1>Good food.<br />Great moments.<br /><span>All at Lagoon.</span></h1>
-        <p class="landing-lead">
-            Discover campus food stalls, browse menus, and place your orders in one convenient community space.
-        </p>
+        @if (isVendor)
+        {
+            <p class="landing-eyebrow">PUP LAGOON · VENDOR PORTAL</p>
+            <h1>Manage your stall.<br />Track every order.<br /><span>All at Lagoon.</span></h1>
+            <p class="landing-lead">
+                Handle incoming pre-orders, update your menu items, and control your stall availability from one dashboard.
+            </p>
 
-        <div class="landing-actions">
-            <a class="landing-button landing-button-primary" asp-controller="Customer" asp-action="Stalls">Explore food stalls <span aria-hidden="true">→</span>
-            </a>
-            </a>
-            <a class="landing-button landing-button-secondary" asp-controller="Activity" asp-action="Index">
-                View activities <span aria-hidden="true">→</span>
-            </a>
-        </div>
+            <div class="landing-actions">
+                <a class="landing-button landing-button-primary" asp-controller="Vendor" asp-action="Index">
+                    Incoming Orders <span aria-hidden="true">→</span>
+                </a>
+                <a class="landing-button landing-button-secondary" asp-controller="Vendor" asp-action="Menu">
+                    My Menu <span aria-hidden="true">→</span>
+                </a>
+                <a class="landing-button landing-button-secondary" asp-controller="Vendor" asp-action="Availability">
+                    Stall Status <span aria-hidden="true">→</span>
+                </a>
+            </div>
 
-        <p class="landing-note">Students and staff can browse stalls and track orders.</p>
+            <p class="landing-note">Signed in as a vendor. Use these shortcuts to manage your stall.</p>
+        }
+        else
+        {
+            <p class="landing-eyebrow">PUP LAGOON · CAMPUS ORDERS · COMMUNITY</p>
+            <h1>Good food.<br />Great moments.<br /><span>All at Lagoon.</span></h1>
+            <p class="landing-lead">
+                Discover campus food stalls, browse menus, and place your orders in one convenient community space.
+            </p>
+
+            <div class="landing-actions">
+                <a class="landing-button landing-button-primary" asp-controller="Customer" asp-action="Stalls">
+                    Explore food stalls <span aria-hidden="true">→</span>
+                </a>
+                <a class="landing-button landing-button-secondary" asp-controller="Activity" asp-action="Index">
+                    View activities <span aria-hidden="true">→</span>
+                </a>
+            </div>
+
+            <p class="landing-note">Students and staff can browse stalls and track orders.</p>
+        }
     </div>
 
     <div class="landing-visual" aria-label="Preview of Lagoon campus ordering">

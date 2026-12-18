@@ -62,7 +62,7 @@ namespace LAGOON.Data
                 {
                     UserName = demoStudentEmail,
                     Email = demoStudentEmail,
-                    FullName = "Juan Dela Cruz (BSCS 2-1N)",
+                    FullName = "Juan Dela Cruz",
                     EmailConfirmed = true
                 };
                 var studentResult = await userManager.CreateAsync(studentUser, "Student@123");
@@ -145,6 +145,7 @@ namespace LAGOON.Data
                     Status = VendorApplicationStatus.Approved
                 });
             }
+
             if (!await context.VendorApplications.AnyAsync(a => a.UserId == vendor3User.Id))
             {
                 context.VendorApplications.Add(new VendorApplication
@@ -183,7 +184,7 @@ namespace LAGOON.Data
                         CustomerId = studentUser.Id,
                         StallId = stall1.Id,
                         StallName = stall1.Name,
-                        CustomerName = "Juan Dela Cruz (BSCS 2-1N)",
+                        CustomerName = "Juan Dela Cruz",
                         CustomerNotes = "Extra garlic rice, pickup at 12:15 PM",
                         TotalAmount = 145.00m,
                         Status = AppConstants.OrderStatus.Pending,
@@ -248,7 +249,7 @@ namespace LAGOON.Data
                         CustomerId = studentUser.Id,
                         StallId = stall3.Id,
                         StallName = stall3.Name,
-                        CustomerName = "Juan Dela Cruz (BSCS 2-1N)",
+                        CustomerName = "Juan Dela Cruz",
                         CustomerNotes = "Extra chili garlic, separate sabaw",
                         TotalAmount = 135.00m,
                         Status = AppConstants.OrderStatus.Pending,
