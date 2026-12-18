@@ -1,21 +1,56 @@
 @model IReadOnlyCollection<LAGOON.Models.Announcement>
 @{ ViewData["Title"] = "Manage announcements"; }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div><h1>Manage announcements</h1><p class="text-muted mb-0">Create and review published admin and vendor announcements.</p></div>
-    <a asp-action="CreateAdmin" class="btn btn-primary">Create announcement</a>
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <span class="portal-eyebrow">Admin Console</span>
+        <h1 class="admin-serif-title mt-3 mb-2">Manage announcements</h1>
+        <p class="text-muted mb-0">Create and review published admin and vendor announcements.</p>
+    </div>
+    <a asp-action="CreateAdmin" class="lagoon-btn-primary">Create announcement</a>
 </div>
-@if (TempData["SuccessMessage"] is string message) { <div class="alert alert-success">@message</div> }
+
+@if (TempData["SuccessMessage"] is string message)
+{
+    <div class="alert alert-success" role="alert">@message</div>
+}
+
 @if (!Model.Any())
 {
-    <div class="alert alert-info">No announcements have been published.</div>
+    <div class="portal-card admin-empty-state">No announcements have been published.</div>
 }
 else
 {
-    <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Title</th><th>Source</th><th>Stall</th><th>Published</th></tr></thead><tbody>
-    @foreach (var announcement in Model)
-    {
-        <tr><td><strong>@announcement.Title</strong><div class="small text-muted">@announcement.Content</div></td><td>@announcement.SourceType</td><td>@(announcement.Stall?.Name ?? "Campus-wide")</td><td>@announcement.CreatedAtUtc.ToLocalTime().ToString("MMM d, yyyy")</td></tr>
-    }
-    </tbody></table></div>
+    <div class="portal-card overflow-hidden">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0 admin-announcement-table">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Title</th>
+                        <th>Source</th>
+                        <th>Stall</th>
+                        <th class="pe-4">Published</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var announcement in Model)
+                    {
+                        <tr>
+                            <td class="ps-4">
+                                <strong>@announcement.Title</strong>
+                                <div class="small text-muted admin-table-content">@announcement.Content</div>
+                            </td>
+                            <td>
+                                <span class="portal-badge @(announcement.SourceType == LAGOON.Models.AnnouncementSourceType.Admin ? "portal-badge-green" : "portal-badge-sand")">
+                                    @announcement.SourceType
+                                </span>
+                            </td>
+                            <td>@(announcement.Stall?.Name ?? "Campus-wide")</td>
+                            <td class="pe-4">@announcement.CreatedAtUtc.ToLocalTime().ToString("MMM d, yyyy")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
 }
