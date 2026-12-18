@@ -1,99 +1,303 @@
 @model IReadOnlyCollection<LAGOON.Models.Announcement>
 @{
     ViewData["Title"] = "Announcements";
+    var ordered = Model.OrderByDescending(a => a.CreatedAtUtc).ToList();
+    var featured = ordered.FirstOrDefault(a => a.SourceType == LAGOON.Models.AnnouncementSourceType.Admin)
+                   ?? ordered.FirstOrDefault();
+    var feedItems = featured is not null
+        ? ordered.Where(a => a.Id != featured.Id).ToList()
+        : ordered;
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-    <div>
-        <span class="portal-eyebrow">PUP Lagoon Updates</span>
-        <h1 class="portal-title mt-3 mb-1">Announcements</h1>
-        <p class="text-muted mb-0">Closures, schedule changes, sold-out notices, and campus updates.</p>
-    </div>
+<!-- Textured Organic Paper Background -->
+<div class="bulletin-paper-bg" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" fill="none" preserveAspectRatio="xMidYMin slice">
+        <path d="M1127-225c-160 53-202 196-147 269 56 75 205 48 238 115 40 79-65 106-44 183 23 86 185 77 306 149 85 50 86 145 42 222M-205 480c139-83 244-71 299 5 44 63-44 130-3 190 54 79 189 61 233 146 31 60 16 120-2 183" stroke="#0D5C54" stroke-opacity=".10" />
+        <path transform="translate(20, 16)" d="M1127-225c-160 53-202 196-147 269 56 75 205 48 238 115 40 79-65 106-44 183 23 86 185 77 306 149 85 50 86 145 42 222M-205 480c139-83 244-71 299 5 44 63-44 130-3 190 54 79 189 61 233 146 31 60 16 120-2 183" stroke="#0D5C54" stroke-opacity=".08" />
+        <path transform="translate(40, 32)" d="M1127-225c-160 53-202 196-147 269 56 75 205 48 238 115 40 79-65 106-44 183 23 86 185 77 306 149 85 50 86 145 42 222M-205 480c139-83 244-71 299 5 44 63-44 130-3 190 54 79 189 61 233 146 31 60 16 120-2 183" stroke="#0D5C54" stroke-opacity=".07" />
+        <path transform="translate(60, 48)" d="M1127-225c-160 53-202 196-147 269 56 75 205 48 238 115 40 79-65 106-44 183 23 86 185 77 306 149 85 50 86 145 42 222M-205 480c139-83 244-71 299 5 44 63-44 130-3 190 54 79 189 61 233 146 31 60 16 120-2 183" stroke="#0D5C54" stroke-opacity=".06" />
+        <path transform="translate(80, 64)" d="M1127-225c-160 53-202 196-147 269 56 75 205 48 238 115 40 79-65 106-44 183 23 86 185 77 306 149 85 50 86 145 42 222M-205 480c139-83 244-71 299 5 44 63-44 130-3 190 54 79 189 61 233 146 31 60 16 120-2 183" stroke="#0D5C54" stroke-opacity=".05" />
+    </svg>
+    <svg style="opacity:.14; mix-blend-mode:multiply;">
+        <defs>
+            <filter id="bulletin-fiber">
+                <feTurbulence type="fractalNoise" baseFrequency=".82" numOctaves="3" stitchTiles="stitch" />
+            </filter>
+        </defs>
+        <rect width="100%" height="100%" filter="url(#bulletin-fiber)" opacity=".35" />
+    </svg>
 </div>
 
-@if (!Model.Any())
-{
-    <div class="portal-card p-5 text-center">
-        <span class="portal-icon-box portal-icon-mint mx-auto mb-3">&#128276;</span>
-        <h2 class="h5 fw-bold mb-1">No announcements yet</h2>
-        <p class="text-muted small mb-0">There are no published announcements at the moment.</p>
-    </div>
-}
-else
-{
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 rounded-4 border p-3 mb-4" style="background: var(--sage); border-color: var(--line) !important;">
-        <div class="d-flex flex-wrap gap-2" role="group" aria-label="Filter announcements">
-            <button type="button" class="lagoon-btn-primary announcement-filter" data-filter="all">All</button>
-            <button type="button" class="lagoon-btn-outline announcement-filter" data-filter="vendor">Vendors</button>
-            <button type="button" class="lagoon-btn-outline announcement-filter" data-filter="admin">System Admin</button>
+<div class="bulletin-page">
+    <!-- Page Header -->
+    <header class="mb-4 pb-2 bulletin-animate-in">
+        <div class="d-inline-flex align-items-center gap-2 rounded-pill px-3 py-1 mb-3"
+             style="background: var(--pillsage); border: 1px solid rgba(13, 92, 84, 0.16); color: var(--portal); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;">
+            <span class="bulletin-signal-dot" aria-hidden="true"></span>
+            PUP Lagoon Updates
         </div>
-        <span class="small fw-bold text-muted px-2" id="announcement-count">@Model.Count @(Model.Count == 1 ? "announcement" : "announcements")</span>
-    </div>
+        <h1 class="portal-title mb-2" style="font-size: clamp(2.25rem, 4.6vw, 3.85rem);">
+            Announcements &amp; Campus <em>Bulletins.</em>
+        </h1>
+        <p class="text-muted mb-0" style="font-size: 1rem;">
+            Closures, schedule changes, sold-out notices, and campus updates.
+        </p>
+    </header>
 
-    <div class="row g-4" id="announcement-list">
-        @foreach (var announcement in Model)
+    @if (!ordered.Any())
+    {
+        <div class="portal-card p-5 text-center bulletin-animate-in">
+            <span class="portal-icon-box portal-icon-mint mx-auto mb-3">&#128276;</span>
+            <h2 class="h5 fw-bold mb-1">No announcements yet</h2>
+            <p class="text-muted small mb-0">There are no published announcements at the moment.</p>
+        </div>
+    }
+    else
+    {
+        @if (featured is not null)
         {
-            var isAdmin = announcement.SourceType == LAGOON.Models.AnnouncementSourceType.Admin;
-            <article class="col-md-6 col-xl-4 announcement-item" data-source="@(isAdmin ? "admin" : "vendor")">
-                <div class="portal-card h-100 d-flex flex-column overflow-hidden">
-                    <div class="p-4 flex-grow-1 d-flex flex-column">
-                        <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
-                            <span class="portal-badge @(isAdmin ? "portal-badge-sand" : "portal-badge-green")">
-                                @(isAdmin ? "LAGOON Admin" : "Vendor")
-                            </span>
-                            <small class="text-muted fw-semibold">@announcement.CreatedAtUtc.ToLocalTime().ToString("MMM d, yyyy")</small>
-                        </div>
+            var isFeaturedAdmin = featured.SourceType == LAGOON.Models.AnnouncementSourceType.Admin;
+            var featuredAuthor = isFeaturedAdmin ? "System Administration" : (featured.Stall?.Name ?? "Lagoon Vendor");
+            var featuredDate = featured.CreatedAtUtc.ToLocalTime().ToString("MMM d, yyyy");
 
-                        <span class="portal-icon-box @(isAdmin ? "portal-icon-sand" : "portal-icon-mint") mb-3">
-                            @(isAdmin ? Html.Raw("&#128276;") : Html.Raw("&#127978;"))
+            <!-- Featured Announcement Spotlight Banner -->
+            <section class="bulletin-spotlight p-4 p-sm-5 mb-4 bulletin-animate-in" style="animation-delay: 80ms;" aria-labelledby="featured-bulletin-title">
+                <svg class="bulletin-spotlight-art" aria-hidden="true" viewBox="0 0 1240 410" preserveAspectRatio="xMidYMid slice">
+                    <defs>
+                        <pattern id="spotlight-grid" width="17" height="17" patternUnits="userSpaceOnUse">
+                            <circle cx="2" cy="2" r="1" fill="#D8EBE4" opacity=".28" />
+                        </pattern>
+                        <linearGradient id="spotlight-fade">
+                            <stop stop-color="#0A4A43" />
+                            <stop offset=".52" stop-color="#0D5C54" stop-opacity=".65" />
+                            <stop offset="1" stop-color="#0D5C54" stop-opacity="0" />
+                        </linearGradient>
+                    </defs>
+                    <rect width="1240" height="410" fill="url(#spotlight-grid)" />
+                    <path d="M498-179C421-36 591 33 689 20c111-15 178 70 145 133-32 63-158 67-141 152 17 85 162 106 198 172m171-581c-63 93-45 160 31 198 66 32 140 18 150 104 10 92-142 125-96 235M-125 346c78-99 209-126 311-82 101 44 82 142 187 166" stroke="#D8EBE4" stroke-opacity=".26" fill="none" />
+                    <path transform="translate(24 14)" d="M498-179C421-36 591 33 689 20c111-15 178 70 145 133-32 63-158 67-141 152 17 85 162 106 198 172m171-581c-63 93-45 160 31 198 66 32 140 18 150 104 10 92-142 125-96 235M-125 346c78-99 209-126 311-82 101 44 82 142 187 166" stroke="#D8EBE4" stroke-opacity=".2" fill="none" />
+                    <rect width="1240" height="410" fill="url(#spotlight-fade)" />
+                    <g fill="#EEDBB3">
+                        <path d="M1107 56q0 18 18 18-18 0-18 18 0-18-18-18 18 0 18-18ZM743 295q0 14 14 14-14 0-14 14 0-14-14-14 14 0 14-14ZM1173 308q0 11 11 11-11 0-11 11 0-11-11-11 11 0 11-11Z" />
+                        <circle cx="778" cy="70" r="3" />
+                        <circle cx="1152" cy="123" r="2.5" />
+                        <circle cx="978" cy="353" r="2.5" />
+                    </g>
+                </svg>
+
+                <div class="row g-4 align-items-center">
+                    <div class="col-lg-7">
+                        <p class="small fw-bold text-uppercase mb-2" style="color: var(--mint); letter-spacing: 0.14em;">
+                            &#10022; Featured Announcement
+                        </p>
+                        <span class="d-inline-flex align-items-center gap-1 rounded-pill px-3 py-1 mb-3 small fw-bold text-uppercase"
+                              style="background: var(--portal-hover); color: var(--sand); border: 1px solid rgba(238,219,179,0.35); font-size: 0.72rem; letter-spacing: 0.06em;">
+                            @(isFeaturedAdmin ? "Admin Update" : "Vendor Notice") &bull; Highlighted
                         </span>
-
-                        <h2 class="h5 fw-bold mb-2">@announcement.Title</h2>
-                        <p class="small text-muted mb-0 flex-grow-1">@announcement.Content</p>
+                        <h2 id="featured-bulletin-title" class="fw-bold mb-3" style="font-size: clamp(1.75rem, 3.2vw, 2.75rem); line-height: 1.08; letter-spacing: -0.04em; color: #fff;">
+                            @featured.Title
+                        </h2>
+                        <p class="mb-3" style="color: var(--mint); max-width: 34rem; line-height: 1.6;">
+                            @featured.Content
+                        </p>
+                        <p class="small fw-semibold mb-4" style="color: var(--mint);">
+                            @featuredDate &bull; Published by @featuredAuthor
+                        </p>
+                        <button type="button"
+                                class="btn rounded-pill fw-bold px-4 py-2 bulletin-open-modal"
+                                style="background: var(--sand); color: var(--portal-hover);"
+                                data-bs-toggle="modal"
+                                data-bs-target="#bulletinModal"
+                                data-title="@featured.Title"
+                                data-content="@featured.Content"
+                                data-date="@featuredDate"
+                                data-author="@featuredAuthor"
+                                data-source="@(isFeaturedAdmin ? "System Admin" : "Vendor")">
+                            Read Full Notice &rarr;
+                        </button>
                     </div>
 
-                    <div class="px-4 py-3 border-top small text-muted" style="border-color: var(--line) !important;">
-                        @if (!isAdmin && announcement.Stall is not null)
-                        {
-                            <span>From stall: <strong class="text-dark">@announcement.Stall.Name</strong></span>
-                        }
-                        else
-                        {
-                            <span>Posted by: <strong class="text-dark">System Admin</strong></span>
-                        }
+                    <div class="col-lg-5">
+                        <div class="d-flex flex-column gap-3">
+                            <div class="bulletin-floating-card bulletin-tilt-left p-3 p-sm-4">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="portal-icon-box portal-icon-mint">&#128717;</span>
+                                    <div class="flex-grow-1">
+                                        <div class="small fw-bold text-muted">Order Status &middot; Live</div>
+                                        <div class="fw-bold" style="color: var(--portal);">Pre-order Pickup</div>
+                                    </div>
+                                    <span class="portal-badge portal-badge-green">&#10003;</span>
+                                </div>
+                                <div class="d-flex gap-1 mt-3">
+                                    <span class="flex-fill rounded-pill" style="height: 5px; background: var(--portal);"></span>
+                                    <span class="flex-fill rounded-pill" style="height: 5px; background: var(--portal);"></span>
+                                    <span class="flex-fill rounded-pill" style="height: 5px; background: var(--portal);"></span>
+                                    <span class="flex-fill rounded-pill" style="height: 5px; background: var(--mint);"></span>
+                                </div>
+                            </div>
+
+                            <div class="bulletin-floating-sand bulletin-tilt-right p-3 p-sm-4">
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="portal-icon-box portal-icon-sand" style="background: #fff5df;">&#127978;</span>
+                                    <div>
+                                        <div class="small fw-bold" style="color: var(--ochre);">Latest Source</div>
+                                        <div class="fw-bold">@featuredAuthor</div>
+                                        <div class="small fw-semibold" style="color: var(--ochre);">@featuredDate</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </article>
+            </section>
         }
+
+        <!-- Filter & Search Bar -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 rounded-4 border p-3 mb-4 bulletin-animate-in"
+             style="background: rgba(241, 242, 232, 0.94); border-color: var(--line) !important; box-shadow: 0 6px 20px rgba(25,61,51,0.06); animation-delay: 140ms;">
+            <div class="d-flex flex-wrap gap-2" role="group" aria-label="Filter announcements">
+                <button type="button" class="lagoon-btn-primary announcement-filter" data-filter="all">All Posts</button>
+                <button type="button" class="lagoon-btn-outline announcement-filter" data-filter="vendor">Vendors</button>
+                <button type="button" class="lagoon-btn-outline announcement-filter" data-filter="admin">System Admin</button>
+            </div>
+            <div class="flex-grow-1" style="max-width: 22rem;">
+                <label for="bulletin-search" class="visually-hidden">Search bulletins, stalls, or topics</label>
+                <input id="bulletin-search" type="search" class="form-control rounded-pill bg-white" placeholder="Search bulletins, stalls, or topics..." />
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+            <h2 class="h4 fw-bold mb-0">Latest bulletins</h2>
+            <span class="small fw-bold text-muted" id="announcement-count">@feedItems.Count @(feedItems.Count == 1 ? "post" : "posts")</span>
+        </div>
+
+        <div class="row g-4" id="announcement-list">
+            @for (var i = 0; i < feedItems.Count; i++)
+            {
+                var announcement = feedItems[i];
+                var isAdmin = announcement.SourceType == LAGOON.Models.AnnouncementSourceType.Admin;
+                var author = isAdmin ? "System Admin" : (announcement.Stall?.Name ?? "Lagoon Vendor");
+                var dateText = announcement.CreatedAtUtc.ToLocalTime().ToString("MMM d, yyyy");
+                var searchText = $"{announcement.Title} {announcement.Content} {author}".ToLowerInvariant();
+                <article class="col-md-6 col-xl-4 announcement-item bulletin-animate-in"
+                         style="animation-delay: @((i * 50) + 180)ms;"
+                         data-source="@(isAdmin ? "admin" : "vendor")"
+                         data-search="@searchText">
+                    <div class="bulletin-card h-100 d-flex flex-column">
+                        <div class="bulletin-card-bar @(isAdmin ? "bulletin-bar-sand" : "bulletin-bar-mint")"></div>
+                        <div class="p-4 flex-grow-1 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                                <span class="portal-badge @(isAdmin ? "portal-badge-sand" : "portal-badge-green")">
+                                    @(isAdmin ? "System Admin" : "Vendor")
+                                </span>
+                                <small class="text-muted fw-semibold">@dateText</small>
+                            </div>
+
+                            <span class="portal-icon-box @(isAdmin ? "portal-icon-sand" : "portal-icon-mint") mb-3">
+                                @(isAdmin ? Html.Raw("&#128276;") : Html.Raw("&#127978;"))
+                            </span>
+
+                            <h3 class="h5 fw-bold mb-2">@announcement.Title</h3>
+                            <p class="small text-muted mb-0 flex-grow-1">@announcement.Content</p>
+                        </div>
+
+                        <div class="px-4 py-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2 small text-muted" style="border-color: var(--line) !important;">
+                            <span>@(isAdmin ? "Posted by: " : "From stall: ")<strong class="text-dark">@author</strong></span>
+                            <button type="button"
+                                    class="bulletin-read-btn bulletin-open-modal"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#bulletinModal"
+                                    data-title="@announcement.Title"
+                                    data-content="@announcement.Content"
+                                    data-date="@dateText"
+                                    data-author="@author"
+                                    data-source="@(isAdmin ? "System Admin" : "Vendor")">
+                                Read notice &nearr;
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+
+        <div id="announcement-empty" class="portal-card p-5 text-center mt-4 d-none">
+            <span class="portal-icon-box portal-icon-mint mx-auto mb-3">&#128269;</span>
+            <h3 class="h5 fw-bold mb-1">No bulletins match</h3>
+            <p class="text-muted small mb-0">Try another search term or switch the source filter.</p>
+        </div>
+    }
+</div>
+
+<!-- Read Notice Modal -->
+<div class="modal fade" id="bulletinModal" tabindex="-1" aria-labelledby="bulletinModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0" style="background: var(--cream);">
+            <div class="modal-header border-0 px-4 pt-4 pb-2">
+                <span class="portal-badge portal-badge-green" id="bulletinModalBadge">Notice</span>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body px-4 pb-4">
+                <h2 class="h4 fw-bold mb-1" id="bulletinModalTitle"></h2>
+                <p class="small text-muted fw-semibold mb-3" id="bulletinModalMeta"></p>
+                <p class="mb-0" id="bulletinModalContent" style="line-height: 1.65;"></p>
+            </div>
+        </div>
     </div>
-}
+</div>
 
 @section Scripts {
     <script>
         (function () {
             const buttons = document.querySelectorAll('.announcement-filter');
             const items = document.querySelectorAll('.announcement-item');
+            const searchInput = document.getElementById('bulletin-search');
             const countEl = document.getElementById('announcement-count');
-            if (!buttons.length) return;
+            const emptyEl = document.getElementById('announcement-empty');
+
+            let activeFilter = 'all';
+
+            function applyFilters() {
+                const query = (searchInput?.value || '').trim().toLowerCase();
+                let visible = 0;
+
+                items.forEach(item => {
+                    const matchSource = activeFilter === 'all' || item.dataset.source === activeFilter;
+                    const matchQuery = !query || (item.dataset.search || '').includes(query);
+                    const show = matchSource && matchQuery;
+                    item.classList.toggle('d-none', !show);
+                    if (show) visible++;
+                });
+
+                if (countEl) {
+                    countEl.textContent = `${visible} ${visible === 1 ? 'post' : 'posts'}`;
+                }
+                if (emptyEl) {
+                    emptyEl.classList.toggle('d-none', visible > 0 || items.length === 0);
+                }
+            }
 
             buttons.forEach(btn => {
                 btn.addEventListener('click', () => {
-                    const filter = btn.dataset.filter;
+                    activeFilter = btn.dataset.filter;
                     buttons.forEach(b => {
                         b.classList.toggle('lagoon-btn-primary', b === btn);
                         b.classList.toggle('lagoon-btn-outline', b !== btn);
                     });
+                    applyFilters();
+                });
+            });
 
-                    let visible = 0;
-                    items.forEach(item => {
-                        const show = filter === 'all' || item.dataset.source === filter;
-                        item.classList.toggle('d-none', !show);
-                        if (show) visible++;
-                    });
+            searchInput?.addEventListener('input', applyFilters);
 
-                    if (countEl) {
-                        countEl.textContent = `${visible} ${visible === 1 ? 'announcement' : 'announcements'}`;
-                    }
+            document.querySelectorAll('.bulletin-open-modal').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.getElementById('bulletinModalTitle').textContent = btn.dataset.title || '';
+                    document.getElementById('bulletinModalContent').textContent = btn.dataset.content || '';
+                    document.getElementById('bulletinModalMeta').textContent = `${btn.dataset.date || ''} · ${btn.dataset.author || ''}`;
+                    const badge = document.getElementById('bulletinModalBadge');
+                    const isAdmin = btn.dataset.source === 'System Admin';
+                    badge.textContent = btn.dataset.source || 'Notice';
+                    badge.className = `portal-badge ${isAdmin ? 'portal-badge-sand' : 'portal-badge-green'}`;
                 });
             });
         })();

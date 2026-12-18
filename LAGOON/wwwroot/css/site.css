@@ -664,8 +664,8 @@ textarea.form-control {
 .site-brand-logo {
     display: block;
     width: auto;
-    height: 42px;
-    max-width: 160px;
+    height: 54px;
+    max-width: 220px;
     object-fit: contain;
 }
 
@@ -925,4 +925,183 @@ textarea.form-control {
         background: var(--pillsage);
         border-color: var(--portal);
         color: var(--charcoal);
+    }
+
+/* =========================================================
+   Figma Textured Announcements & Motion System
+   ========================================================= */
+@keyframes bulletin-in {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes bulletin-signal {
+    0% {
+        opacity: 0.65;
+        transform: scale(1);
+    }
+
+    72%, 100% {
+        opacity: 0;
+        transform: scale(2.6);
+    }
+}
+
+.bulletin-animate-in {
+    animation: bulletin-in 580ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.bulletin-signal-dot {
+    position: relative;
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--portal);
+}
+
+    .bulletin-signal-dot::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        background: var(--portal);
+        opacity: 0;
+        animation: bulletin-signal 2.7s ease-out infinite;
+    }
+
+@media (prefers-reduced-motion: reduce) {
+    .bulletin-animate-in,
+    .bulletin-signal-dot::after {
+        animation: none !important;
+    }
+}
+
+/* Textured Paper Canvas */
+.bulletin-page {
+    position: relative;
+    isolation: isolate;
+}
+
+.bulletin-paper-bg {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    overflow: hidden;
+    background-color: var(--cream);
+    background-image: radial-gradient(circle, rgba(13, 92, 84, 0.11) 0.75px, transparent 0.9px);
+    background-size: 17px 17px;
+}
+
+    .bulletin-paper-bg svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+/* Featured Spotlight Banner */
+.bulletin-spotlight {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 28px;
+    border: 1px solid var(--portal-hover);
+    background: var(--portal);
+    color: #fff;
+    box-shadow: 0 19px 40px rgba(10, 74, 67, 0.18);
+}
+
+.bulletin-spotlight-art {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.bulletin-floating-card {
+    border-radius: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.75);
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--charcoal);
+    box-shadow: 0 18px 38px rgba(5, 31, 29, 0.27);
+    backdrop-filter: blur(8px);
+}
+
+.bulletin-floating-sand {
+    border-radius: 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    background: rgba(238, 219, 179, 0.95);
+    color: var(--charcoal);
+    box-shadow: 0 18px 36px rgba(5, 31, 29, 0.27);
+    backdrop-filter: blur(8px);
+}
+
+@media (min-width: 576px) {
+    .bulletin-tilt-left {
+        width: 88%;
+        transform: rotate(-4deg);
+    }
+
+    .bulletin-tilt-right {
+        width: 84%;
+        margin-left: auto;
+        transform: rotate(4deg);
+    }
+}
+
+.bulletin-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 1.25rem;
+    overflow: hidden;
+    box-shadow: 0 6px 20px rgba(25, 61, 51, 0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .bulletin-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px rgba(25, 61, 51, 0.09);
+    }
+
+.bulletin-card-bar {
+    height: 4px;
+    width: 100%;
+}
+
+.bulletin-bar-mint {
+    background: var(--mint);
+}
+
+.bulletin-bar-sand {
+    background: var(--sand);
+}
+
+.bulletin-bar-peach {
+    background: var(--pastelpeach);
+}
+
+.bulletin-read-btn {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: var(--portal);
+    font-size: 0.85rem;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+    .bulletin-read-btn:hover {
+        text-decoration: underline;
+        color: var(--portal-hover);
     }
