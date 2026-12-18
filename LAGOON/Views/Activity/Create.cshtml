@@ -1,0 +1,86 @@
+@model LAGOON.Models.ActivityPostInputModel
+@{
+    ViewData["Title"] = "Submit an activity";
+}
+
+<div class="row justify-content-center">
+    <div class="col-xl-8 col-lg-9">
+        <div class="mb-4">
+            <p class="text-uppercase small fw-semibold text-primary mb-2">Campus activities</p>
+            <h1 class="display-6 fw-bold mb-2">Submit an event or latag</h1>
+            <p class="text-secondary mb-0">Share an activity with the PUP Lagoon community. Your submission will be visible publicly only after admin approval.</p>
+        </div>
+
+        <form asp-action="Create" method="post" class="card p-4 p-md-5" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label asp-for="Title" class="form-label"></label>
+                    <input asp-for="Title" class="form-control" placeholder="e.g., Student Organization Fair" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="PostType" class="form-label"></label>
+                    <select asp-for="PostType" class="form-select">
+                        <option value="">Choose a type</option>
+                        <option value="Event">Event</option>
+                        <option value="Latag">Latag</option>
+                    </select>
+                    <span asp-validation-for="PostType" class="text-danger"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="PostedByName" class="form-label"></label>
+                    <input asp-for="PostedByName" class="form-control" placeholder="Person or organization name" />
+                    <span asp-validation-for="PostedByName" class="text-danger"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label"></label>
+                    <textarea asp-for="Description" class="form-control" rows="5" placeholder="Describe the activity"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="Date" class="form-label"></label>
+                    <input asp-for="Date" type="date" class="form-control" />
+                    <span asp-validation-for="Date" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Time" class="form-label"></label>
+                    <input asp-for="Time" type="time" class="form-control" />
+                    <span asp-validation-for="Time" class="text-danger"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Location" class="form-label"></label>
+                    <input asp-for="Location" class="form-control" placeholder="Text location" />
+                    <span asp-validation-for="Location" class="text-danger"></span>
+                </div>
+
+                <div class="col-12">
+                    <div class="form-check">
+                        <input asp-for="IsSalesRelated" class="form-check-input" />
+                        <label asp-for="IsSalesRelated" class="form-check-label"></label>
+                    </div>
+                    <span asp-validation-for="IsSalesRelated" class="text-danger"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="ItemDescription" class="form-label"></label>
+                    <textarea asp-for="ItemDescription" class="form-control" rows="3" placeholder="Required when the latag involves a sale"></textarea>
+                    <span asp-validation-for="ItemDescription" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="d-flex flex-column flex-sm-row justify-content-end gap-2 mt-4">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Submit for approval</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
