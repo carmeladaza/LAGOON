@@ -1,14 +1,10 @@
 @model LAGOON.ViewModels.AnnouncementInputViewModel
 @{ ViewData["Title"] = "Post announcement"; }
 
-<section class="lagoon-form-page lagoon-form-page-compact">
-    <header class="lagoon-form-heading">
-        <span class="section-label">Share a stall update</span>
-        <h1>Post an announcement</h1>
-        <p>Your announcement will identify your approved stall and appear publicly after submission.</p>
-    </header>
-
-    <form asp-action="CreateVendor" method="post" class="lagoon-form-card">
+<div class="row justify-content-center"><div class="col-lg-7">
+    <h1>Post a stall announcement</h1>
+    <p class="text-muted">Your announcement will identify your approved stall and appear publicly after submission.</p>
+    <form asp-action="CreateVendor" method="post" class="card card-body shadow-sm">
         <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
         <label asp-for="Title" class="form-label"></label>
         <input asp-for="Title" class="form-control mb-3" />
@@ -16,8 +12,8 @@
         <label asp-for="Content" class="form-label"></label>
         <textarea asp-for="Content" class="form-control" rows="6"></textarea>
         <span asp-validation-for="Content" class="text-danger"></span>
-        <button type="submit" class="btn btn-primary lagoon-form-submit mt-3">Publish announcement</button>
+        <button type="submit" class="btn btn-primary align-self-start mt-3">Publish announcement</button>
     </form>
-</section>
+</div></div>
 
 @section Scripts { <partial name="_ValidationScriptsPartial" /> }

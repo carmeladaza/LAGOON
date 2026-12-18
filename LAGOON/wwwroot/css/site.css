@@ -1,21 +1,15 @@
 :root {
-  --lagoon-navy: #193d33;
-  --lagoon-blue: #116962;
-  --lagoon-green: #6a9a36;
-  --lagoon-brown: #79531f;
-  --lagoon-mint: #d6e8e3;
-  --lagoon-teal: #116962;
-  --lagoon-cream: #faf8f1;
-  --lagoon-ink: #1d2323;
-  --lagoon-muted: #525c54;
-  --lagoon-border: #e2e6dc;
-  --lagoon-shadow: 0 0.5rem 1.5rem rgba(25, 61, 51, 0.08);
-  --bs-primary: #116962;
-  --bs-primary-rgb: 17, 105, 98;
-  --bs-success: #6a9a36;
-  --bs-success-rgb: 106, 154, 54;
-  --bs-link-color: #116962;
-  --bs-link-hover-color: #193d33;
+  --lagoon-navy: #162C2C;
+  --lagoon-blue: #0D7472;
+  --lagoon-green: #72AE28;
+  --lagoon-brown: #A06D38;
+  --lagoon-mint: #CEEDE5;
+  --lagoon-teal: #0D7472;
+  --lagoon-cream: #CEEDE5;
+  --lagoon-ink: #162C2C;
+  --lagoon-muted: #A06D38;
+  --lagoon-border: #CEEDE5;
+  --lagoon-shadow: 0 0.5rem 1.5rem rgba(22, 44, 44, 0.08);
 }
 
 html {
@@ -26,15 +20,13 @@ html {
 body {
   min-height: 100vh;
   margin: 0;
-  background: var(--lagoon-cream);
+  background: #f8fbf9;
   color: var(--lagoon-ink);
   font-family: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 h1, h2, h3, .display-1, .display-2, .display-3, .display-4 {
-  font-family: "Manrope", "DM Sans", sans-serif;
-  font-weight: 800;
-  letter-spacing: -.04em;
+  font-family: "Fraunces", Georgia, serif;
 }
 
 a { color: var(--lagoon-blue); }
@@ -323,249 +315,4 @@ a:hover { color: var(--lagoon-navy); }
   .landing-actions { flex-direction:column; }
   .landing-button { width:100%; }
   .landing-visual { min-height:430px; transform:scale(.82); transform-origin:top center; width:122%; margin-left:-11%; }
-}
-
-.site-navbar {
-  border-bottom-color: #e9e9dc;
-}
-
-.site-navbar .nav-link {
-  font-family: "DM Sans", sans-serif;
-  font-size: .88rem;
-  font-weight: 700;
-}
-
-.site-navbar .nav-link.active:not(.vendor-post-link) {
-  color: var(--lagoon-blue);
-}
-
-.site-navbar .vendor-post-link {
-  margin: .25rem .4rem;
-  border-radius: 999px;
-  background: var(--lagoon-blue);
-  color: #fff;
-  padding-inline: 1rem;
-}
-
-.site-navbar .vendor-post-link:hover,
-.site-navbar .vendor-post-link:focus,
-.site-navbar .vendor-post-link.active {
-  background: var(--lagoon-navy);
-  color: #fff;
-}
-
-.site-nav-button {
-  border-radius: 999px;
-  background: var(--lagoon-blue);
-  border-color: var(--lagoon-blue);
-  color: #fff;
-}
-
-.site-nav-button:hover,
-.site-nav-button:focus {
-  background: var(--lagoon-navy);
-  border-color: var(--lagoon-navy);
-  color: #fff;
-}
-
-.site-footer {
-  background: #f1f2e8;
-}
-
-.lagoon-form-page {
-  width: min(100%, 700px);
-  margin: 1rem auto 2.5rem;
-}
-
-.lagoon-form-page-compact {
-  max-width: 520px;
-  margin-top: 2rem;
-}
-
-.lagoon-form-page-wide {
-  max-width: 780px;
-}
-
-.lagoon-form-heading {
-  margin: 0 0 1.25rem;
-}
-
-.lagoon-form-heading h1 {
-  margin: .4rem 0 0;
-  color: var(--lagoon-navy);
-  font-size: clamp(2rem, 5vw, 2.8rem);
-  line-height: 1.1;
-}
-
-.lagoon-form-heading p {
-  max-width: 42rem;
-  margin: .65rem 0 0;
-  color: var(--lagoon-muted);
-  line-height: 1.6;
-}
-
-.lagoon-form-card {
-  display: flex;
-  flex-direction: column;
-  gap: .05rem;
-  border: 1px solid var(--lagoon-border);
-  border-radius: 1.35rem;
-  background: #fff;
-  padding: clamp(1.2rem, 4vw, 2rem);
-  box-shadow: 0 12px 32px rgba(35, 56, 42, .07);
-}
-
-.lagoon-form-card .form-label {
-  color: var(--lagoon-navy);
-  font-size: .88rem;
-  font-weight: 700;
-}
-
-.lagoon-form-card .form-control,
-.lagoon-form-card .form-select {
-  min-height: 2.8rem;
-  border-color: #dce3da;
-  border-radius: .7rem;
-  background-color: #fffefa;
-}
-
-.lagoon-form-card textarea.form-control {
-  min-height: auto;
-}
-
-.lagoon-form-card .form-text {
-  color: var(--lagoon-muted);
-}
-
-.lagoon-form-card .form-check-input:checked {
-  border-color: var(--lagoon-blue);
-  background-color: var(--lagoon-blue);
-}
-
-.lagoon-form-submit {
-  min-height: 2.9rem;
-  border-radius: 999px;
-  font-weight: 800;
-}
-
-.lagoon-form-section-title {
-  margin: .5rem 0 1rem;
-  border-bottom: 1px solid var(--lagoon-border);
-  padding-bottom: .65rem;
-  color: var(--lagoon-navy);
-  font-size: 1.1rem;
-  letter-spacing: -.02em;
-}
-
-.vendor-shell {
-  width: 100%;
-  padding: .5rem 0 2rem;
-}
-
-.vendor-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  margin-bottom: 1.5rem;
-  border-radius: 1.35rem;
-  background: #eef3ea;
-  padding: clamp(1.25rem, 3vw, 2rem);
-}
-
-.vendor-heading h1 {
-  margin: .35rem 0 0;
-  color: var(--lagoon-navy);
-  font-size: clamp(1.8rem, 4vw, 2.5rem);
-}
-
-.vendor-heading p {
-  margin: .45rem 0 0;
-  color: var(--lagoon-muted);
-}
-
-.vendor-status {
-  display: inline-flex;
-  flex: 0 0 auto;
-  align-items: center;
-  gap: .45rem;
-  border-radius: 999px;
-  padding: .55rem .85rem;
-  font-size: .78rem;
-  font-weight: 800;
-}
-
-.vendor-status i {
-  width: .45rem;
-  height: .45rem;
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.vendor-status-open {
-  background: #e7f1dc;
-  color: #365924;
-}
-
-.vendor-status-closed {
-  background: #eeeee8;
-  color: #4b554e;
-}
-
-.vendor-shell .card {
-  overflow: hidden;
-  border-color: var(--lagoon-border);
-  border-radius: 1.2rem;
-  box-shadow: 0 8px 24px rgba(35, 56, 42, .06);
-}
-
-.vendor-shell .card-header {
-  border-bottom-color: var(--lagoon-border);
-  background: #fffefa;
-  padding: 1rem 1.2rem;
-}
-
-.vendor-shell .card-header h2 {
-  color: var(--lagoon-navy);
-  font-family: "Manrope", sans-serif;
-  font-weight: 800;
-}
-
-.vendor-shell .card-body {
-  padding: 1.2rem;
-}
-
-.vendor-shell .table {
-  --bs-table-hover-bg: #f4f6ef;
-  color: var(--lagoon-ink);
-  font-size: .88rem;
-}
-
-.vendor-shell .table thead th {
-  background: #f1f2e8;
-  color: var(--lagoon-navy);
-  font-size: .75rem;
-  letter-spacing: .04em;
-  white-space: nowrap;
-}
-
-.vendor-shell .list-group-item {
-  border-color: var(--lagoon-border);
-  background: transparent;
-}
-
-.vendor-count-badge {
-  background: #d6e8e3;
-  color: #116962;
-}
-
-@media (max-width: 575.98px) {
-  .vendor-heading {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .lagoon-form-page {
-    margin-top: .25rem;
-  }
 }

@@ -4,45 +4,44 @@
     ViewData["Title"] = "Register";
 }
 
-<section class="lagoon-form-page">
-    <header class="lagoon-form-heading">
-        <span class="section-label">Join the Lagoon</span>
-        <h1>Create your account</h1>
-        <p>For PUP students and staff. Use your PUP webmail address.</p>
-    </header>
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <h1 class="h3 mb-1">Create your account</h1>
+        <p class="text-muted mb-4">For PUP students and staff. Use your PUP webmail address.</p>
 
-    <form asp-controller="Account" asp-action="Register" method="post" class="lagoon-form-card" novalidate>
-        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+        <form asp-controller="Account" asp-action="Register" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
-        <div class="mb-3">
-            <label asp-for="FullName" class="form-label"></label>
-            <input asp-for="FullName" class="form-control" autocomplete="name" placeholder="Juan Dela Cruz" />
-            <span asp-validation-for="FullName" class="text-danger small"></span>
-        </div>
+            <div class="mb-3">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" autocomplete="name" placeholder="Juan Dela Cruz" />
+                <span asp-validation-for="FullName" class="text-danger small"></span>
+            </div>
 
-        <div class="mb-3">
-            <label asp-for="Email" class="form-label"></label>
-            <input asp-for="Email" class="form-control" autocomplete="email" placeholder="@("juandelacruz@" + AppConstants.PupEmailDomain)" />
-            <div class="form-text">Must end with @("@" + AppConstants.PupEmailDomain)</div>
-            <span asp-validation-for="Email" class="text-danger small"></span>
-        </div>
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" autocomplete="email" placeholder="@("juandelacruz@" + AppConstants.PupEmailDomain)" />
+                <div class="form-text">Must end with @("@" + AppConstants.PupEmailDomain)</div>
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
 
-        <div class="mb-3">
-            <label asp-for="Password" class="form-label"></label>
-            <input asp-for="Password" class="form-control" autocomplete="new-password" />
-            <div class="form-text">At least 6 characters, with an uppercase letter, a lowercase letter, a number, and a symbol (like ! or #).</div>
-            <span asp-validation-for="Password" class="text-danger small"></span>
-        </div>
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                <div class="form-text">At least 6 characters, with an uppercase letter, a lowercase letter, a number, and a symbol (like ! or #).</div>
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
 
-        <div class="mb-4">
-            <label asp-for="ConfirmPassword" class="form-label"></label>
-            <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
-            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
-        </div>
+            <div class="mb-4">
+                <label asp-for="ConfirmPassword" class="form-label"></label>
+                <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+            </div>
 
-        <button type="submit" class="btn btn-primary w-100 lagoon-form-submit">Create account</button>
-    </form>
-</section>
+            <button type="submit" class="btn btn-primary w-100">Register</button>
+        </form>
+    </div>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
