@@ -62,7 +62,7 @@ namespace LAGOON.Data
                 {
                     UserName = demoStudentEmail,
                     Email = demoStudentEmail,
-                    FullName = "Juan Dela Cruz (BSCS 2-1N)",
+                    FullName = "Juan Dela Cruz",
                     EmailConfirmed = true
                 };
                 var studentResult = await userManager.CreateAsync(studentUser, "Student@123");
@@ -145,32 +145,6 @@ namespace LAGOON.Data
                     Status = VendorApplicationStatus.Approved
                 });
             }
-                var otherVendorResult = await userManager.CreateAsync(otherVendorUser, "Vendor@123");
-                if (otherVendorResult.Succeeded)
-                {
-                    await userManager.AddToRoleAsync(otherVendorUser, AppConstants.VendorRole);
-                }
-            }
-
-            if (!await context.VendorApplications.AnyAsync(a => a.UserId == vendorUser.Id))
-            {
-                context.VendorApplications.Add(new VendorApplication
-                {
-                    UserId = vendorUser.Id,
-                    StallName = "Ate Rica's Lagoon Silog",
-                    Status = VendorApplicationStatus.Approved
-                });
-            }
-
-            if (!await context.VendorApplications.AnyAsync(a => a.UserId == otherVendorUser.Id))
-            {
-                context.VendorApplications.Add(new VendorApplication
-                {
-                    UserId = otherVendorUser.Id,
-                    StallName = "Other Stall (Restricted)",
-                    Status = VendorApplicationStatus.Approved
-                });
-            }
 
             if (!await context.VendorApplications.AnyAsync(a => a.UserId == vendor3User.Id))
             {
@@ -181,8 +155,6 @@ namespace LAGOON.Data
                     Status = VendorApplicationStatus.Approved
                 });
             }
-
-            await context.SaveChangesAsync();
 
             await context.SaveChangesAsync();
 
@@ -212,7 +184,7 @@ namespace LAGOON.Data
                         CustomerId = studentUser.Id,
                         StallId = stall1.Id,
                         StallName = stall1.Name,
-                        CustomerName = "Juan Dela Cruz (BSCS 2-1N)",
+                        CustomerName = "Juan Dela Cruz",
                         CustomerNotes = "Extra garlic rice, pickup at 12:15 PM",
                         TotalAmount = 145.00m,
                         Status = AppConstants.OrderStatus.Pending,
@@ -277,7 +249,7 @@ namespace LAGOON.Data
                         CustomerId = studentUser.Id,
                         StallId = stall3.Id,
                         StallName = stall3.Name,
-                        CustomerName = "Juan Dela Cruz (BSCS 2-1N)",
+                        CustomerName = "Juan Dela Cruz",
                         CustomerNotes = "Extra chili garlic, separate sabaw",
                         TotalAmount = 135.00m,
                         Status = AppConstants.OrderStatus.Pending,
