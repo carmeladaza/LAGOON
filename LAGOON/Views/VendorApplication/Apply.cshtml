@@ -4,79 +4,83 @@
     ViewData["Title"] = "Vendor application";
 }
 
-<section class="lagoon-form-page lagoon-form-page-wide">
-    <header class="lagoon-form-heading">
-        <span class="section-label">For stall owners</span>
-        <h1>Apply as a vendor</h1>
-        <p>
+<div class="lagoon-page lagoon-form-page"><div class="row justify-content-center">
+    <div class="col-md-9 col-lg-7">
+        <div class="lagoon-page-heading">
+            <span class="section-label">Stall owner</span>
+            <h1>Apply as a vendor</h1>
+        </div>
+        <div class="lagoon-form-card card card-body">
+        <p class="text-muted mb-4">
             For permanent food stall owners inside the PUP Lagoon. Any email address is accepted.
             Your eligibility will be checked by hand by a System Admin before your account is activated.
         </p>
-    </header>
 
-    <form asp-controller="VendorApplication" asp-action="Apply" method="post" class="lagoon-form-card" novalidate>
-        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+        <form asp-controller="VendorApplication" asp-action="Apply" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
-        <h2 class="lagoon-form-section-title">Account information</h2>
+            <h2 class="h5 mt-2 mb-3">Account information</h2>
 
-        <div class="mb-3">
-            <label asp-for="FullName" class="form-label"></label>
-            <input asp-for="FullName" class="form-control" autocomplete="name" />
-            <span asp-validation-for="FullName" class="text-danger small"></span>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="Email" class="form-label"></label>
-            <input asp-for="Email" class="form-control" autocomplete="email" />
-            <span asp-validation-for="Email" class="text-danger small"></span>
-        </div>
-
-        <div class="mb-3">
-            <label asp-for="Password" class="form-label"></label>
-            <input asp-for="Password" class="form-control" autocomplete="new-password" />
-            <div class="form-text">At least 6 characters, with an uppercase letter, a lowercase letter, a number, and a symbol.</div>
-            <span asp-validation-for="Password" class="text-danger small"></span>
-        </div>
-
-        <div class="mb-4">
-            <label asp-for="ConfirmPassword" class="form-label"></label>
-            <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
-            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
-        </div>
-
-        <h2 class="lagoon-form-section-title">Stall information</h2>
-
-        <div class="row">
-            <div class="col-sm-8 mb-3">
-                <label asp-for="StallName" class="form-label"></label>
-                <input asp-for="StallName" class="form-control" />
-                <span asp-validation-for="StallName" class="text-danger small"></span>
+            <div class="mb-3">
+                <label asp-for="FullName" class="form-label"></label>
+                <input asp-for="FullName" class="form-control" autocomplete="name" />
+                <span asp-validation-for="FullName" class="text-danger small"></span>
             </div>
-            <div class="col-sm-4 mb-3">
-                <label asp-for="StallNumber" class="form-label"></label>
-                <input asp-for="StallNumber" class="form-control" placeholder="e.g. 12" />
-                <span asp-validation-for="StallNumber" class="text-danger small"></span>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label"></label>
+                <input asp-for="Email" class="form-control" autocomplete="email" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
             </div>
-        </div>
 
-        <div class="mb-3">
-            <label asp-for="Category" class="form-label"></label>
-            <select asp-for="Category" class="form-select"
-                    asp-items="@(new SelectList(AppConstants.StallCategories))">
-                <option value="">Choose a category…</option>
-            </select>
-            <span asp-validation-for="Category" class="text-danger small"></span>
-        </div>
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label"></label>
+                <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                <div class="form-text">At least 6 characters, with an uppercase letter, a lowercase letter, a number, and a symbol.</div>
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
 
-        <div class="mb-4">
-            <label asp-for="Description" class="form-label"></label>
-            <textarea asp-for="Description" class="form-control" rows="4"></textarea>
-            <span asp-validation-for="Description" class="text-danger small"></span>
-        </div>
+            <div class="mb-4">
+                <label asp-for="ConfirmPassword" class="form-label"></label>
+                <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+            </div>
 
-        <button type="submit" class="btn btn-primary w-100 lagoon-form-submit">Submit application</button>
-    </form>
-</section>
+            <h2 class="h5 mb-3">Stall information</h2>
+
+            <div class="row">
+                <div class="col-sm-8 mb-3">
+                    <label asp-for="StallName" class="form-label"></label>
+                    <input asp-for="StallName" class="form-control" />
+                    <span asp-validation-for="StallName" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-4 mb-3">
+                    <label asp-for="StallNumber" class="form-label"></label>
+                    <input asp-for="StallNumber" class="form-control" placeholder="e.g. 12" />
+                    <span asp-validation-for="StallNumber" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Category" class="form-label"></label>
+                <select asp-for="Category" class="form-select"
+                        asp-items="@(new SelectList(AppConstants.StallCategories))">
+                    <option value="">Choose a category…</option>
+                </select>
+                <span asp-validation-for="Category" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Description" class="form-label"></label>
+                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Submit application</button>
+        </form>
+        </div>
+    </div>
+</div></div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
