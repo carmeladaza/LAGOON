@@ -16,11 +16,16 @@ namespace LAGOON.Controllers
 
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
+        private readonly IActivityPostStore _activityPostStore;
 
-        public AdminController(ApplicationDbContext context, UserManager<ApplicationUser> userManager)
+        public AdminController(
+            ApplicationDbContext context,
+            UserManager<ApplicationUser> userManager,
+            IActivityPostStore activityPostStore)
         {
             _context = context;
             _userManager = userManager;
+            _activityPostStore = activityPostStore;
         }
 
         public async Task<IActionResult> Index()
@@ -59,6 +64,68 @@ namespace LAGOON.Controllers
         public async Task<IActionResult> VendorApplicationDetails(int id)
         {
             return await ReviewPageAsync(id, null, null);
+        }
+
+        [HttpGet("admin/posts")]
+        public IActionResult PostReview()
+        {
+            return View(_activityPostStore.GetPending());
+        }
+
+        [HttpPost("admin/posts/{id:guid}/approve")]
+        [ValidateAntiForgeryToken]
+        public IActionResult ApprovePost(Guid id)
+        {
+            var post = _activityPostStore.Find(id);
+            if (post is null) return NotFound();
+
+            var problems = GetPostApprovalProblems(post);
+            if (problems.Count > 0)
+            {
+                TempData["ErrorMessage"] = string.Join(" ", problems);
+                return RedirectToAction(nameof(PostReview));
+            }
+
+            _activityPostStore.SetStatus(id, ActivityPostStatus.Approved);
+            TempData["SuccessMessage"] = "The post was approved and is now eligible for public display.";
+            return RedirectToAction(nameof(PostReview));
+        }
+
+        [HttpPost("admin/posts/{id:guid}/reject")]
+        [ValidateAntiForgeryToken]
+        public IActionResult RejectPost(Guid id)
+        {
+            if (!_activityPostStore.SetStatus(id, ActivityPostStatus.Rejected)) return NotFound();
+            TempData["SuccessMessage"] = "The post was rejected and will remain hidden from the public.";
+            return RedirectToAction(nameof(PostReview));
+        }
+
+        private static List<string> GetPostApprovalProblems(ActivityPost post)
+        {
+            var problems = new List<string>();
+
+            if (string.IsNullOrWhiteSpace(post.Title) ||
+                string.IsNullOrWhiteSpace(post.PostedByName) ||
+                string.IsNullOrWhiteSpace(post.PostType) ||
+                string.IsNullOrWhiteSpace(post.Description) ||
+                string.IsNullOrWhiteSpace(post.Location))
+            {
+                problems.Add("All required post information must be complete.");
+            }
+
+            if (post.Date.Date < DateTime.Today ||
+                (post.Date.Date == DateTime.Today && post.Time < DateTime.Now.TimeOfDay))
+            {
+                problems.Add("The post date and time cannot be in the past.");
+            }
+
+            if (post.PostType.Equals("Latag", StringComparison.OrdinalIgnoreCase) &&
+                post.IsSalesRelated && string.IsNullOrWhiteSpace(post.ItemDescription))
+            {
+                problems.Add("Sales-related Latag posts must include an item description.");
+            }
+
+            return problems;
         }
 
         [HttpPost("admin/vendor-applications/{id:int}/approve")]
