@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Home";
     var isVendor = User.IsInRole(AppConstants.VendorRole);
+    var isAdmin = User.IsInRole(AppConstants.AdminRole);
 }
 
 <section class="landing-hero">
@@ -27,6 +28,28 @@
             </div>
 
             <p class="landing-note">Signed in as a vendor. Use these shortcuts to manage your stall.</p>
+        }
+        else if (isAdmin)
+        {
+            <p class="landing-eyebrow">PUP LAGOON · ADMIN PORTAL</p>
+            <h1>Review vendors.<br />Moderate posts.<br /><span>All at Lagoon.</span></h1>
+            <p class="landing-lead">
+                Approve vendor applications, review submitted activity and latag posts, and keep the Lagoon community running smoothly.
+            </p>
+
+            <div class="landing-actions">
+                <a class="landing-button landing-button-primary" asp-controller="Admin" asp-action="Index">
+                    Admin Dashboard <span aria-hidden="true">→</span>
+                </a>
+                <a class="landing-button landing-button-secondary" asp-controller="Admin" asp-action="VendorApplications">
+                    Vendor Applications <span aria-hidden="true">→</span>
+                </a>
+                <a class="landing-button landing-button-secondary" asp-controller="Admin" asp-action="PostReview">
+                    Post Review <span aria-hidden="true">→</span>
+                </a>
+            </div>
+
+            <p class="landing-note">Signed in as an admin. Use these shortcuts to manage the platform.</p>
         }
         else
         {
