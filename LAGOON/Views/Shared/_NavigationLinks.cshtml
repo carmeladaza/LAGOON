@@ -41,17 +41,9 @@
 
 @if (isVendor)
 {
+   
     <li class="nav-item">
-        <a class="nav-link" asp-controller="Vendor" asp-action="Dashboard">Dashboard</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link" asp-controller="VendorOrder" asp-action="Index">Incoming orders</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link" asp-controller="Menu" asp-action="Index">Menu management</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link" asp-controller="Vendor" asp-action="Availability">Stall availability</a>
+        <a class="nav-link" asp-controller="Vendor" asp-action="Availability">Vendor Dashboard</a>
     </li>
 	<li class="nav-item">
 		<a class="nav-link" asp-controller="Announcement" asp-action="CreateVendor">Post announcement</a>
