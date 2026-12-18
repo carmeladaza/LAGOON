@@ -4,9 +4,13 @@
     ViewData["Title"] = "Register";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
-        <h1 class="h3 mb-1">Create your account</h1>
+<div class="lagoon-page lagoon-auth-page"><div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+        <div class="lagoon-form-card card card-body">
+        <div class="lagoon-page-heading text-center">
+            <span class="section-label">Join the Lagoon</span>
+            <h1>Create your account</h1>
+        </div>
         <p class="text-muted mb-4">For PUP students and staff. Use your PUP webmail address.</p>
 
         <form asp-controller="Account" asp-action="Register" method="post" novalidate>
@@ -40,8 +44,9 @@
 
             <button type="submit" class="btn btn-primary w-100">Register</button>
         </form>
+        </div>
     </div>
-</div>
+</div></div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
