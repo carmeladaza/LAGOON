@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using LAGOON.Constants;
 
@@ -12,24 +12,23 @@ namespace LAGOON.Models
         [MaxLength(32)]
         public string ReferenceNumber { get; set; } = string.Empty;
 
-        public int StallId { get; set; }
-
-        [ForeignKey(nameof(StallId))]
-        public Stall? Stall { get; set; }
+        [Required]
+        public string CustomerId { get; set; } = string.Empty;
+        public ApplicationUser? Customer { get; set; }
 
         [Required]
         [MaxLength(120)]
         public string CustomerName { get; set; } = string.Empty;
 
-        [MaxLength(250)]
+        public int StallId { get; set; }
 
-        [Required]
-        public string CustomerId { get; set; } = string.Empty;
+        [ForeignKey(nameof(StallId))]
+        public Stall? Stall { get; set; }
 
         [MaxLength(120)]
         public string StallName { get; set; } = string.Empty;
 
-        public string PaymentMethod { get; set; } = "Over-the-Counter Cash upon Pickup";
+        [MaxLength(250)]
         public string? CustomerNotes { get; set; }
 
         [Column(TypeName = "decimal(10,2)")]
@@ -39,6 +38,10 @@ namespace LAGOON.Models
         [Required]
         [MaxLength(30)]
         public string Status { get; set; } = AppConstants.OrderStatus.Pending;
+
+        [Required]
+        [MaxLength(50)]
+        public string PaymentMethod { get; set; } = "Over-the-Counter Cash upon Pickup";
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
@@ -51,6 +54,6 @@ namespace LAGOON.Models
 
         public DateTime? CancelledAt { get; set; }
 
-        public ICollection<OrderItem> Items { get; set; } = new List<OrderItem>();
+        public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
     }
 }

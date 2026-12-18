@@ -150,8 +150,7 @@ namespace LAGOON.Migrations
 
                     b.Property<string>("CustomerId")
                         .IsRequired()
-                        .HasMaxLength(250)
-                        .HasColumnType("nvarchar(250)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("CustomerName")
                         .IsRequired()
@@ -159,11 +158,13 @@ namespace LAGOON.Migrations
                         .HasColumnType("nvarchar(120)");
 
                     b.Property<string>("CustomerNotes")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
 
                     b.Property<string>("PaymentMethod")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<DateTime?>("ReadyAt")
                         .HasColumnType("datetime2");
@@ -190,6 +191,8 @@ namespace LAGOON.Migrations
                         .HasColumnType("decimal(10,2)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
 
                     b.HasIndex("ReferenceNumber")
                         .IsUnique();
@@ -256,7 +259,8 @@ namespace LAGOON.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OwnerUserId");
+                    b.HasIndex("OwnerUserId")
+                        .IsUnique();
 
                     b.ToTable("Stalls");
                 });
@@ -271,11 +275,13 @@ namespace LAGOON.Migrations
 
                     b.Property<string>("Category")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<string>("ReviewNotes")
                         .HasColumnType("nvarchar(max)");
@@ -285,14 +291,18 @@ namespace LAGOON.Migrations
 
                     b.Property<string>("StallName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("StallNumber")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
 
                     b.Property<DateTime>("SubmittedAt")
                         .HasColumnType("datetime2");
@@ -303,7 +313,10 @@ namespace LAGOON.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("Status");
+
+                    b.HasIndex("UserId")
+                        .IsUnique();
 
                     b.ToTable("VendorApplications");
                 });
@@ -458,11 +471,19 @@ namespace LAGOON.Migrations
 
             modelBuilder.Entity("LAGOON.Models.Order", b =>
                 {
+                    b.HasOne("LAGOON.Models.ApplicationUser", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("LAGOON.Models.Stall", "Stall")
                         .WithMany("Orders")
                         .HasForeignKey("StallId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Customer");
 
                     b.Navigation("Stall");
                 });
@@ -470,7 +491,7 @@ namespace LAGOON.Migrations
             modelBuilder.Entity("LAGOON.Models.OrderItem", b =>
                 {
                     b.HasOne("LAGOON.Models.Order", "Order")
-                        .WithMany("Items")
+                        .WithMany("OrderItems")
                         .HasForeignKey("OrderId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -553,7 +574,7 @@ namespace LAGOON.Migrations
 
             modelBuilder.Entity("LAGOON.Models.Order", b =>
                 {
-                    b.Navigation("Items");
+                    b.Navigation("OrderItems");
                 });
 
             modelBuilder.Entity("LAGOON.Models.Stall", b =>
