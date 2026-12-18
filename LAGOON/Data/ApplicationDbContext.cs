@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using LAGOON.Models;
 
@@ -11,6 +11,10 @@ namespace LAGOON.Data
         {
         }
 
+        public DbSet<MenuItem> MenuItems { get; set; }
+        public DbSet<Stall> Stalls => Set<Stall>();
+        public DbSet<Order> Orders => Set<Order>();
+        public DbSet<OrderItem> OrderItems => Set<OrderItem>();
         public DbSet<VendorApplication> VendorApplications => Set<VendorApplication>();
         public DbSet<Order> Orders => Set<Order>();
         public DbSet<OrderItem> OrderItems => Set<OrderItem>();
@@ -18,6 +22,19 @@ namespace LAGOON.Data
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+
+            builder.Entity<Stall>()
+                .HasIndex(s => s.OwnerUserId)
+                .IsUnique();
+
+            builder.Entity<Order>(entity =>
+            {
+                entity.HasIndex(o => o.ReferenceNumber).IsUnique();
+                entity.HasOne(o => o.Customer)
+                    .WithMany()
+                    .HasForeignKey(o => o.CustomerId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
 
             builder.Entity<VendorApplication>(entity =>
             {
@@ -32,18 +49,6 @@ namespace LAGOON.Data
                 entity.HasOne(a => a.User)
                     .WithMany()
                     .HasForeignKey(a => a.UserId)
-                    .OnDelete(DeleteBehavior.Cascade);
-            });
-
-            builder.Entity<Order>(entity =>
-            {
-                entity.HasIndex(o => o.ReferenceNumber).IsUnique();
-                entity.HasIndex(o => o.CustomerId);
-                entity.HasIndex(o => o.StallId);
-
-                entity.HasMany(o => o.OrderItems)
-                    .WithOne(oi => oi.Order)
-                    .HasForeignKey(oi => oi.OrderId)
                     .OnDelete(DeleteBehavior.Cascade);
             });
         }

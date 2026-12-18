@@ -23,7 +23,7 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/LAGOON.styles.css" asp-append-version="true" />
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
     <header class="site-header">
         <nav class="navbar navbar-expand-lg navbar-dark site-navbar" aria-label="Main navigation">
             <div class="container">
@@ -60,7 +60,7 @@
             </div>
         </nav>
     </header>
-    <div class="site-main">
+    <div class="site-main flex-grow-1">
         <main role="main" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "" : "container py-4")">
             @if (TempData["InfoMessage"] != null)
             {
@@ -72,7 +72,7 @@
         </main>
     </div>
 
-    <footer class="site-footer">
+    <footer class="site-footer mt-auto position-static">
         <div class="container">
             <div class="site-footer-inner">
                 <div>
