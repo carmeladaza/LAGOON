@@ -32,7 +32,7 @@
                     <h2 class="h5 card-title">Event &amp; Latag Posts</h2>
                     <p class="display-6 fw-bold mb-0">@Model.PendingPosts</p>
                     <p class="text-muted small">pending review</p>
-                    <button type="button" class="btn btn-outline-primary mt-auto" disabled>Review posts</button>
+                    <a asp-controller="Admin" asp-action="PostReview" class="btn btn-outline-primary mt-auto">Review posts</a>
                 </div>
             </div>
         </div>
@@ -43,7 +43,7 @@
                     <h2 class="h5 card-title">Announcements</h2>
                     <p class="display-6 fw-bold mb-0">@Model.Announcements</p>
                     <p class="text-muted small">published</p>
-                    <button type="button" class="btn btn-outline-primary mt-auto" disabled>Manage announcements</button>
+                    <a asp-controller="Announcement" asp-action="Admin" class="btn btn-outline-primary mt-auto">Manage announcements</a>
                 </div>
             </div>
         </div>

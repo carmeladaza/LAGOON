@@ -1,0 +1,39 @@
+@model IReadOnlyCollection<LAGOON.Models.Announcement>
+@{ ViewData["Title"] = "Announcements"; }
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <p class="text-uppercase small fw-semibold text-primary mb-2">PUP Lagoon updates</p>
+        <h1 class="mb-1">Announcements</h1>
+        <p class="text-muted mb-0">Closures, schedule changes, sold-out notices, and campus updates.</p>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">There are no published announcements yet.</div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var announcement in Model)
+        {
+            <article class="col-lg-6">
+                <div class="card card-body h-100 shadow-sm">
+                    <div class="d-flex justify-content-between gap-3 mb-2">
+                        <span class="badge @(announcement.SourceType == LAGOON.Models.AnnouncementSourceType.Admin ? "text-bg-primary" : "text-bg-success")">
+                            @(announcement.SourceType == LAGOON.Models.AnnouncementSourceType.Admin ? "LAGOON Admin" : "Vendor")
+                        </span>
+                        <small class="text-muted">@announcement.CreatedAtUtc.ToLocalTime().ToString("MMM d, yyyy")</small>
+                    </div>
+                    <h2 class="h4">@announcement.Title</h2>
+                    <p class="mb-2">@announcement.Content</p>
+                    @if (announcement.SourceType == LAGOON.Models.AnnouncementSourceType.Vendor && announcement.Stall is not null)
+                    {
+                        <small class="text-muted">From stall: <strong>@announcement.Stall.Name</strong></small>
+                    }
+                </div>
+            </article>
+        }
+    </div>
+}

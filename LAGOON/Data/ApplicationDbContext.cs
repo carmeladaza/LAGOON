@@ -17,6 +17,7 @@ namespace LAGOON.Data
         public DbSet<OrderItem> OrderItems => Set<OrderItem>();
         public DbSet<VendorApplication> VendorApplications => Set<VendorApplication>();
         public DbSet<ActivityPost> ActivityPosts => Set<ActivityPost>();
+        public DbSet<Announcement> Announcements => Set<Announcement>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -87,6 +88,25 @@ namespace LAGOON.Data
                     .IsRequired();
 
                 entity.HasIndex(post => post.Status);
+            });
+
+            builder.Entity<Announcement>(entity =>
+            {
+                entity.HasKey(announcement => announcement.Id);
+                entity.Property(announcement => announcement.Title).HasMaxLength(150).IsRequired();
+                entity.Property(announcement => announcement.Content).HasMaxLength(2000).IsRequired();
+                entity.Property(announcement => announcement.SourceType)
+                    .HasConversion<string>()
+                    .HasMaxLength(20);
+                entity.Property(announcement => announcement.PublisherUserId)
+                    .HasMaxLength(450)
+                    .IsRequired();
+                entity.HasIndex(announcement => announcement.IsPublished);
+                entity.HasIndex(announcement => announcement.CreatedAtUtc);
+                entity.HasOne(announcement => announcement.Stall)
+                    .WithMany()
+                    .HasForeignKey(announcement => announcement.StallId)
+                    .OnDelete(DeleteBehavior.SetNull);
             });
         }
     }

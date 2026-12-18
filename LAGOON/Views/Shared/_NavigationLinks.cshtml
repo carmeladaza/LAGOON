@@ -9,6 +9,10 @@
     <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
 </li>
 
+<li class="nav-item">
+    <a class="nav-link" asp-controller="Announcement" asp-action="Index">Announcements</a>
+</li>
+
 @if (!isAuthenticated)
 {
     <li class="nav-item">
@@ -46,6 +50,9 @@
     <li class="nav-item">
         <a class="nav-link" asp-controller="Vendor" asp-action="Availability">Stall availability</a>
     </li>
+	<li class="nav-item">
+		<a class="nav-link" asp-controller="Announcement" asp-action="CreateVendor">Post announcement</a>
+	</li>
 }
 
 @if (isAdmin)
@@ -58,5 +65,8 @@
 	</li>
 	<li class="nav-item">
 		<a class="nav-link" asp-controller="Admin" asp-action="PostReview">Post review</a>
+	</li>
+	<li class="nav-item">
+		<a class="nav-link" asp-controller="Announcement" asp-action="Admin">Manage announcements</a>
 	</li>
 }
