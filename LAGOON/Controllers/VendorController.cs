@@ -72,6 +72,7 @@ namespace LAGOON.Controllers
 
             var incomingOrders = await _context.Orders
                 .Include(o => o.OrderItems)
+                .Include(o => o.Customer)
                 .Where(o => o.StallId == stall.Id
                     && o.Status != AppConstants.OrderStatus.Completed
                     && o.Status != AppConstants.OrderStatus.Rejected
@@ -106,6 +107,7 @@ namespace LAGOON.Controllers
 
             var rawOrders = await _context.Orders
                 .Include(o => o.OrderItems)
+                .Include(o => o.Customer)
                 .Where(o => o.StallId == stall.Id
                     && o.Status != AppConstants.OrderStatus.Completed
                     && o.Status != AppConstants.OrderStatus.Rejected
@@ -129,7 +131,7 @@ namespace LAGOON.Controllers
                 {
                     id = o.Id,
                     referenceNumber = o.ReferenceNumber,
-                    customerName = o.CustomerName,
+                    customerName = !string.IsNullOrWhiteSpace(o.Customer?.FullName) ? o.Customer.FullName : o.CustomerName,
                     customerNotes = o.CustomerNotes ?? "",
                     totalAmount = o.TotalAmount,
                     status = o.Status,
@@ -205,6 +207,7 @@ namespace LAGOON.Controllers
 
             var order = await _context.Orders
                 .Include(o => o.OrderItems)
+                .Include(o => o.Customer)
                 .FirstOrDefaultAsync(o => o.Id == id);
 
             if (order == null)
@@ -221,7 +224,7 @@ namespace LAGOON.Controllers
             {
                 order.Id,
                 order.ReferenceNumber,
-                order.CustomerName,
+                CustomerName = !string.IsNullOrWhiteSpace(order.Customer?.FullName) ? order.Customer.FullName : order.CustomerName,
                 order.CustomerNotes,
                 order.TotalAmount,
                 order.Status,
