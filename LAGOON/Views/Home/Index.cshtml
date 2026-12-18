@@ -1,119 +1,77 @@
-﻿@using LAGOON.Constants
+@using LAGOON.Constants
 @{
     ViewData["Title"] = "Home";
-    var isVendor = User.IsInRole(AppConstants.VendorRole);
-    var isAdmin = User.IsInRole(AppConstants.AdminRole);
 }
 
-<section class="landing-hero">
-    <div class="landing-copy">
-        @if (isVendor)
-        {
-            <p class="landing-eyebrow">PUP LAGOON · VENDOR PORTAL</p>
-            <h1>Manage your stall.<br />Track every order.<br /><span>All at Lagoon.</span></h1>
-            <p class="landing-lead">
-                Handle incoming pre-orders, update your menu items, and control your stall availability from one dashboard.
-            </p>
-
-            <div class="landing-actions">
-                <a class="landing-button landing-button-primary" asp-controller="Vendor" asp-action="Index">
-                    Incoming Orders <span aria-hidden="true">→</span>
-                </a>
-                <a class="landing-button landing-button-secondary" asp-controller="Vendor" asp-action="Menu">
-                    My Menu <span aria-hidden="true">→</span>
-                </a>
-                <a class="landing-button landing-button-secondary" asp-controller="Vendor" asp-action="Availability">
-                    Stall Status <span aria-hidden="true">→</span>
-                </a>
+<div class="lagoon-home">
+    <section id="home" class="figma-hero figma-shell">
+        <div class="hero-copy">
+            <div class="hero-kicker"><span></span>PUP LAGOON · CAMPUS ORDERS · COMMUNITY</div>
+            <h1>Good food.<br />Great moments.<br /><em>All at LAGOON.</em></h1>
+            <p class="hero-intro">Skip the long lines, discover campus activities, and pre-order your favorite meals for easy pickup at the PUP Lagoon.</p>
+            <div class="hero-actions">
+                <a class="figma-button figma-button-primary" asp-controller="Customer" asp-action="Stalls">Explore food stalls <span aria-hidden="true">↗</span></a>
+                <a class="figma-button figma-button-secondary" asp-controller="Activity" asp-action="Approved">View activities</a>
             </div>
-
-            <p class="landing-note">Signed in as a vendor. Use these shortcuts to manage your stall.</p>
-        }
-        else if (isAdmin)
-        {
-            <p class="landing-eyebrow">PUP LAGOON · ADMIN PORTAL</p>
-            <h1>Review vendors.<br />Moderate posts.<br /><span>All at Lagoon.</span></h1>
-            <p class="landing-lead">
-                Approve vendor applications, review submitted activity and latag posts, and keep the Lagoon community running smoothly.
-            </p>
-
-            <div class="landing-actions">
-                <a class="landing-button landing-button-primary" asp-controller="Admin" asp-action="Index">
-                    Admin Dashboard <span aria-hidden="true">→</span>
-                </a>
-                <a class="landing-button landing-button-secondary" asp-controller="Admin" asp-action="VendorApplications">
-                    Vendor Applications <span aria-hidden="true">→</span>
-                </a>
-                <a class="landing-button landing-button-secondary" asp-controller="Admin" asp-action="PostReview">
-                    Post Review <span aria-hidden="true">→</span>
-                </a>
-            </div>
-
-            <p class="landing-note">Signed in as an admin. Use these shortcuts to manage the platform.</p>
-        }
-        else
-        {
-            <p class="landing-eyebrow">PUP LAGOON · CAMPUS ORDERS · COMMUNITY</p>
-            <h1>Good food.<br />Great moments.<br /><span>All at Lagoon.</span></h1>
-            <p class="landing-lead">
-                Discover campus food stalls, browse menus, and place your orders in one convenient community space.
-            </p>
-
-            <div class="landing-actions">
-                <a class="landing-button landing-button-primary" asp-controller="Customer" asp-action="Stalls">
-                    Explore food stalls <span aria-hidden="true">→</span>
-                </a>
-                <a class="landing-button landing-button-secondary" asp-controller="Activity" asp-action="Approved">
-                    View activities <span aria-hidden="true">→</span>
-                </a>
-            </div>
-
-            <p class="landing-note">Students and staff can browse stalls and track orders.</p>
-        }
-    </div>
-
-    <div class="landing-visual" aria-label="Preview of Lagoon campus ordering">
-        <div class="visual-dish-card">
-            <span class="visual-card-label">CAMPUS FAVORITE</span>
-            <div class="visual-dish-plate">
-                <div class="visual-dish">
-                    <span class="visual-dish-leaf leaf-one"></span>
-                    <span class="visual-dish-leaf leaf-two"></span>
-                    <span class="visual-dish-main"></span>
-                    <span class="visual-dish-accent"></span>
-                </div>
-            </div>
-            <div class="visual-dish-footer">
-                <strong>Lagoon Bestsellers</strong>
-                <span>Fresh · Local · Ready</span>
-            </div>
+            <p class="hero-location"><span aria-hidden="true">⌖</span> PUP Main Campus · Sta. Mesa, Manila</p>
         </div>
 
-        <div class="visual-order-card">
-            <div class="visual-order-title">
-                <span class="visual-order-mark">L</span>
-                <strong>LAGOON</strong>
+        <div class="hero-art" aria-label="Preview of campus food ordering and activities">
+            <div class="hero-art-pattern"></div>
+            <span class="hero-art-label"><i></i> THE LAGOON MIX</span>
+            <div class="hero-food-card">
+                <div class="hero-food-image"><img src="~/images/sisig.webp" alt="Chicken sisig rice bowl with a fried egg" /><span>Campus favorite</span></div>
+                <div class="hero-food-meta"><div><small>The Sisig Corner</small><strong>Chicken Sisig Bowl</strong></div><b>₱89</b></div>
+                <span class="status-pill status-open">● Available</span>
             </div>
-            <div class="visual-order-meta">PUP Lagoon · Stall 02</div>
-            <div class="visual-order-divider"></div>
-            <div class="visual-order-row"><span>Meal</span><strong>Campus Plate</strong></div>
-            <div class="visual-order-row"><span>Pickup</span><strong>12:30 PM</strong></div>
-            <div class="visual-order-divider"></div>
-            <div class="visual-order-status">
-                <span>ORDER STATUS</span>
-                <strong>READY</strong>
-            </div>
-            <div class="visual-order-barcode" aria-hidden="true">|||| ||| || |||| | ||| ||||</div>
+            <div class="hero-order-card"><span class="hero-order-icon">⌑</span><div><small>Order #1048</small><strong>Preparing</strong><small>Pickup at the stall</small><div class="order-progress"><i></i><i></i><i></i><i></i></div></div></div>
+            <div class="hero-event-card"><span class="hero-event-icon">□</span><div><small>Today at the Lagoon</small><strong>Student Organization Booth</strong><small>10:00 AM – 4:00 PM</small></div></div>
         </div>
+    </section>
 
-        <div class="visual-demo">
-            <span class="visual-demo-label">YOUR NEXT MEAL</span>
-            <div class="visual-demo-options">
-                <span>₱120</span>
-                <span class="active">Order now</span>
-                <span>Pickup</span>
-            </div>
-            <small><i></i> Stall accepting orders</small>
+    <section class="quick-strip"><div class="figma-shell">
+        <div class="section-mini-heading"><div><span class="section-label">Quick actions</span><h2>What are you here for?</h2></div><p>A smoother day at the Lagoon starts here.</p></div>
+        <div class="quick-grid">
+            <a class="quick-card" asp-controller="Customer" asp-action="Stalls"><span class="quick-icon icon-mint">⌑</span><strong>Pre-order food</strong><p>Browse menus and order before you reach the stall.</p><b>↗</b></a>
+            <a class="quick-card" asp-controller="Customer" asp-action="Orders"><span class="quick-icon icon-sand">◷</span><strong>Track your order</strong><p>Know when your order is ready for pickup.</p><b>↗</b></a>
+            <a class="quick-card" asp-controller="Activity" asp-action="Approved"><span class="quick-icon icon-green">□</span><strong>Discover activities</strong><p>View approved events and latag booths around the Lagoon.</p><b>↗</b></a>
+            <a class="quick-card" asp-controller="Activity" asp-action="Create"><span class="quick-icon icon-clay">✎</span><strong>Post an activity</strong><p>Submit an event or booth announcement for admin approval.</p><b>↗</b></a>
         </div>
-    </div>
-</section>
+    </div></section>
+
+    <section id="announcements" class="figma-section figma-shell">
+        <div class="section-heading"><span class="section-label">Campus bulletin</span><h2>Stay updated around the Lagoon</h2><p>Stall updates, schedule changes, and important campus notices in one place.</p></div>
+        <div class="notice-grid">
+            <article class="info-card"><span class="notice-tag tag-rose">Stall closure</span><span class="notice-symbol">⌁</span><h3>Lagoon Brew is closed today</h3><p>The stall is taking a short maintenance break. Check back before your next coffee run.</p><small>Today · 8:00 AM<br /><b>Lagoon Brew</b></small><a asp-controller="Announcement" asp-action="Index">View details ↗</a></article>
+            <article class="info-card"><span class="notice-tag tag-sand">Sold out</span><span class="notice-symbol">⌑</span><h3>Pork sisig bowls are sold out</h3><p>Chicken sisig bowls are still available to pre-order at The Sisig Corner.</p><small>Today · 11:45 AM<br /><b>The Sisig Corner</b></small><a asp-controller="Announcement" asp-action="Index">View details ↗</a></article>
+            <article class="info-card"><span class="notice-tag tag-sand">Schedule change</span><span class="notice-symbol">◷</span><h3>Acoustic Afternoon starts at 3 PM</h3><p>The set at the Lagoon Amphitheater has moved to a later start time.</p><small>Yesterday · 2:00 PM<br /><b>PUP Music Collective</b></small><a asp-controller="Announcement" asp-action="Index">View details ↗</a></article>
+            <article class="info-card"><span class="notice-tag tag-green">Campus notice</span><span class="notice-symbol">♧</span><h3>Keep our Lagoon clean</h3><p>Please use the labeled waste bins and clear your table after dining.</p><small>Yesterday · 9:00 AM<br /><b>Campus Affairs</b></small><a asp-controller="Announcement" asp-action="Index">View details ↗</a></article>
+        </div>
+    </section>
+
+    <section id="food" class="food-section"><div class="figma-shell">
+        <div class="section-heading"><span class="section-label">The food stalls</span><h2>Pre-order from your favorite stalls</h2><p>From rice bowls to merienda, find something for your next campus break.</p></div>
+        <div class="filter-row"><span>All stalls</span><span>Open now</span><span>Meals</span><span>Snacks</span><span>Drinks</span></div>
+        <div class="stall-grid">
+            <article class="stall-card"><div class="stall-image"><img src="~/images/sisig.webp" alt="The Sisig Corner meals" /><span class="status-pill status-open">● Open</span></div><div class="stall-body"><small class="stall-category">MEALS</small><h3>The Sisig Corner</h3><p>Sizzling favorites and comforting rice meals for the midday rush.</p><div class="stall-price"><span>Chicken Sisig Bowl</span><b>₱89</b></div><a class="figma-button figma-button-primary" asp-controller="Customer" asp-action="Menu" asp-route-id="1">View menu ↗</a></div></article>
+            <article class="stall-card"><div class="stall-image"><img src="~/images/snacks.webp" alt="Merienda Stop snacks" /><span class="status-pill status-open">● Open</span></div><div class="stall-body"><small class="stall-category">SNACKS</small><h3>Merienda Stop</h3><p>Crispy, sweet, and savory bites for your next class break.</p><div class="stall-price"><span>Lumpiang Shanghai</span><b>₱45</b></div><a class="figma-button figma-button-primary" asp-controller="Customer" asp-action="Menu" asp-route-id="2">View menu ↗</a></div></article>
+            <article class="stall-card"><div class="stall-image"><img src="~/images/coffee.webp" alt="Lagoon Brew coffee" /><span class="status-pill status-closed">● Closed</span></div><div class="stall-body"><small class="stall-category">DRINKS</small><h3>Lagoon Brew</h3><p>A little pick-me-up between classes, served over ice.</p><div class="stall-price"><span>Iced Spanish Latte</span><b>₱75</b></div><a class="figma-button figma-button-secondary" asp-controller="Customer" asp-action="Menu" asp-route-id="3">View menu ↗</a></div></article>
+        </div>
+    </div></section>
+
+    <section class="figma-section figma-shell"><div class="section-heading"><span class="section-label">How it works</span><h2>Skip the line in three steps</h2></div>
+        <div class="how-grid"><article class="how-card"><span>⌁</span><b>01</b><h3>Browse</h3><p>Choose an open food stall and select available menu items.</p></article><article class="how-card"><span>⌑</span><b>02</b><h3>Pre-order</h3><p>Submit your order and receive an order number.</p></article><article class="how-card"><span>⌖</span><b>03</b><h3>Pick up</h3><p>Collect your order at the stall when the status says Ready.</p></article></div>
+        <p class="payment-note">ⓘ Payment is made over the counter in cash upon pickup.</p>
+    </section>
+
+    <section id="tracking" class="tracking-section"><div class="figma-shell tracking-layout"><div class="tracking-copy"><span class="section-label">◷ &nbsp; Order tracking</span><h2>Know when<br />it’s ready.</h2><p>Pick up your order at the stall once it is marked Ready.</p><a class="tracking-link" asp-controller="Customer" asp-action="Orders">View my orders ↗</a></div><div class="tracking-card"><div class="tracking-header"><div><small>Sample order · The Sisig Corner</small><h3>Order #1048</h3><small>1 × Chicken Sisig Bowl · ₱89</small></div><span class="notice-tag tag-sand">Preparing</span></div><ol class="tracking-steps"><li class="done"><i>✓</i><span>Pending</span></li><li class="current"><i>2</i><span>Preparing</span></li><li><i>3</i><span>Ready</span></li><li><i>4</i><span>Completed</span></li></ol><div class="tracking-foot"><span>Other statuses:</span><b class="notice-tag tag-rose">Rejected</b><b class="notice-tag tag-neutral">Cancelled</b></div><p>Customers can cancel only while the order is still Pending.</p></div></div></section>
+
+    <section id="activities" class="figma-section figma-shell"><div class="section-heading split-heading"><div><span class="section-label">Around campus</span><h2>What’s happening at the Lagoon?</h2><p>Explore approved campus activities and latag booths. Listings are informational.</p></div><a class="figma-button figma-button-secondary" asp-controller="Activity" asp-action="Approved">View all activities</a></div>
+        <div class="activity-grid"><article class="activity-card"><div class="activity-date"><small>DEC</small><b>18</b></div><span class="notice-tag tag-sand">Latag</span><h3>Student Organization Booth</h3><small>PUP Student Council</small><p>Meet student organizations and find a community that shares your interests.</p><strong>◷ 10:00 AM – 4:00 PM</strong><strong>⌖ Lagoon Walkway</strong><a asp-controller="Activity" asp-action="Approved">View details ↗</a></article><article class="activity-card"><div class="activity-date"><small>DEC</small><b>20</b></div><span class="notice-tag tag-sand">Event</span><h3>Acoustic Afternoon</h3><small>PUP Music Collective</small><p>Take a study break with live acoustic sets by student musicians.</p><strong>◷ 3:00 PM – 5:00 PM</strong><strong>⌖ Lagoon Amphitheater</strong><a asp-controller="Activity" asp-action="Approved">View details ↗</a></article><article class="activity-card"><div class="activity-date"><small>DEC</small><b>23</b></div><span class="notice-tag tag-sand">Latag</span><h3>Student Makers Market</h3><small>PUP Creative Guild</small><p>Drop by for handmade crafts, prints, and campus creativity.</p><strong>◷ 11:00 AM – 4:00 PM</strong><strong>⌖ Lagoon Covered Walk</strong><a asp-controller="Activity" asp-action="Approved">View details ↗</a></article></div>
+        <p class="payment-note">ⓘ Latag posts are informational only. Food pre-orders are available only from registered food stalls.</p>
+    </section>
+
+    <section class="map-section figma-shell"><div class="map-copy"><span class="section-label">Get oriented</span><h2>Find activities and stalls at the PUP Lagoon</h2><p>Use this map to find the Lagoon’s main areas. It is a reference illustration, not a live or to-scale map.</p><a class="figma-button figma-button-secondary" asp-controller="Customer" asp-action="Map">Open campus map ↗</a></div><img src="~/images/pup-lagoon-map.jpeg" alt="Map of the PUP Lagoon campus area" /></section>
+    <section id="vendor" class="vendor-section"><div class="figma-shell vendor-layout"><div><span class="vendor-label">FOR STALL OWNERS</span><h2>Run a food stall at the Lagoon?</h2><p>Apply to become a LAGOON vendor, manage your menu, receive pre-orders, and update customers when orders are ready.</p><small>Vendor features become available only after admin approval.</small></div><a class="figma-button figma-button-primary" asp-controller="VendorApplication" asp-action="Apply">Become a vendor ↗</a></div></section>
+    <section class="closing-section figma-shell"><span class="section-label">See you at the Lagoon</span><h2>Spend less time in line.<br />Spend more time at the Lagoon.</h2><p>Students and staff use their PUP webmail address to create an account.</p><div><a class="figma-button figma-button-primary" asp-controller="Account" asp-action="Register">Create an account ↗</a><a class="figma-button figma-button-secondary" asp-controller="Account" asp-action="Login">Log in</a></div></section>
+</div>
