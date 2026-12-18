@@ -16,8 +16,6 @@ namespace LAGOON.Data
         public DbSet<Order> Orders => Set<Order>();
         public DbSet<OrderItem> OrderItems => Set<OrderItem>();
         public DbSet<VendorApplication> VendorApplications => Set<VendorApplication>();
-       
-     
 
         protected override void OnModelCreating(ModelBuilder builder)
         {

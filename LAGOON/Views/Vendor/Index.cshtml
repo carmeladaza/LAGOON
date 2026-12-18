@@ -196,10 +196,10 @@
         function renderActionButtons(order) {
             if (order.status === "Pending") {
                 return `
-                    <div class="btn-group btn-group-sm" role="group">
-                        <button type="button" class="btn btn-success" onclick="updateOrderStatus(${order.id}, 'Preparing')">Accept</button>
-                        <button type="button" class="btn btn-outline-danger" onclick="updateOrderStatus(${order.id}, 'Rejected')">Reject</button>
-                    </div>`;
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button type="button" class="btn btn-success" onclick="updateOrderStatus(${order.id}, 'Preparing')">Accept</button>
+                                <button type="button" class="btn btn-outline-danger" onclick="updateOrderStatus(${order.id}, 'Rejected')">Reject</button>
+                            </div>`;
             }
             if (order.status === "Preparing") {
                 return `<button type="button" class="btn btn-sm btn-primary" onclick="updateOrderStatus(${order.id}, 'Ready')">Mark Ready</button>`;
@@ -212,13 +212,13 @@
                     ? `<small class="text-muted">No-Show available in ${order.minutesUntilNoShow} min</small>`
                     : "";
                 return `
-                    <div class="d-flex flex-column align-items-end gap-1">
-                        <div class="btn-group btn-group-sm" role="group">
-                            <button type="button" class="btn btn-dark" onclick="updateOrderStatus(${order.id}, 'Completed')">Complete Handover</button>
-                            ${noShowBtn}
-                        </div>
-                        ${waitHint}
-                    </div>`;
+                            <div class="d-flex flex-column align-items-end gap-1">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <button type="button" class="btn btn-dark" onclick="updateOrderStatus(${order.id}, 'Completed')">Complete Handover</button>
+                                    ${noShowBtn}
+                                </div>
+                                ${waitHint}
+                            </div>`;
             }
             return "";
         }
@@ -284,11 +284,11 @@
 
                 if (!data.orders || data.orders.length === 0) {
                     tbody.innerHTML = `
-                        <tr>
-                            <td colspan="6" class="text-center text-muted py-4">
-                                No incoming orders for your stall yet. Waiting for new orders...
-                            </td>
-                        </tr>`;
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-4">
+                                        No incoming orders for your stall yet. Waiting for new orders...
+                                    </td>
+                                </tr>`;
                 } else {
                     tbody.innerHTML = data.orders.map(order => {
                         const itemsHtml = order.items.map(item =>
@@ -304,27 +304,27 @@
                             : "";
 
                         return `
-                            <tr>
-                                <td class="fw-semibold">
-                                    ${escapeHtml(order.referenceNumber)}
-                                    <div class="small text-muted">${escapeHtml(order.createdAt)}</div>
-                                </td>
-                                <td>
-                                    <div class="fw-medium">${escapeHtml(order.customerName)}</div>
-                                    ${notesHtml}
-                                </td>
-                                <td>
-                                    <ul class="list-unstyled mb-0 small">${itemsHtml}</ul>
-                                </td>
-                                <td class="fw-semibold">&#8369;${Number(order.totalAmount).toFixed(2)}</td>
-                                <td>
-                                    <span class="badge ${getStatusBadgeClass(order.status)}">${escapeHtml(order.status)}</span>
-                                    ${readyHtml}
-                                </td>
-                                <td class="text-end">
-                                    ${renderActionButtons(order)}
-                                </td>
-                            </tr>`;
+                                    <tr>
+                                        <td class="fw-semibold">
+                                            ${escapeHtml(order.referenceNumber)}
+                                            <div class="small text-muted">${escapeHtml(order.createdAt)}</div>
+                                        </td>
+                                        <td>
+                                            <div class="fw-medium">${escapeHtml(order.customerName)}</div>
+                                            ${notesHtml}
+                                        </td>
+                                        <td>
+                                            <ul class="list-unstyled mb-0 small">${itemsHtml}</ul>
+                                        </td>
+                                        <td class="fw-semibold">&#8369;${Number(order.totalAmount).toFixed(2)}</td>
+                                        <td>
+                                            <span class="badge ${getStatusBadgeClass(order.status)}">${escapeHtml(order.status)}</span>
+                                            ${readyHtml}
+                                        </td>
+                                        <td class="text-end">
+                                            ${renderActionButtons(order)}
+                                        </td>
+                                    </tr>`;
                     }).join("");
                 }
 
