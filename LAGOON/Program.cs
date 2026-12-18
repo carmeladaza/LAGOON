@@ -1,5 +1,6 @@
 using LAGOON.Data;
 using LAGOON.Models;
+using LAGOON.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -22,6 +23,7 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddSingleton<IActivityPostStore, ActivityPostStore>();
 
 builder.Services.Configure<RouteOptions>(options =>
 {

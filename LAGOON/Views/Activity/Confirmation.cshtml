@@ -1,0 +1,19 @@
+@model LAGOON.Models.ActivityPost
+@{
+    ViewData["Title"] = "Submission received";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card p-4 p-md-5 text-center">
+            <div class="display-5 text-success mb-3" aria-hidden="true">✓</div>
+            <p class="text-uppercase small fw-semibold text-primary mb-2">Submission received</p>
+            <h1 class="h2 mb-3">Your post is pending approval</h1>
+            <p class="text-secondary">“@Model.Title” was submitted successfully. It will not appear publicly unless a System Admin approves it.</p>
+            <div class="badge text-bg-warning align-self-center mb-4">@Model.Status.ToString().Replace("PendingApproval", "Pending Approval")</div>
+            <div>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Back to home</a>
+            </div>
+        </div>
+    </div>
+</div>
