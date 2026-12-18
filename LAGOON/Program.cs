@@ -25,7 +25,6 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
-builder.Services.AddControllersWithViews();
 builder.Services.AddScoped<IActivityPostStore, ActivityPostStore>();
 builder.Services.Configure<IdentityOptions>(options =>
 {
@@ -61,13 +60,7 @@ builder.Services.AddAuthorization(options =>
         policy.RequireRole(AppConstants.AdminRole));
 });
 
-builder.Services.Configure<RouteOptions>(options =>
-{
-    options.LowercaseUrls = true;
-});
-
-builder.Services.AddControllersWithViews();
-builder.Services.AddScoped<LAGOON.Services.OrderStatusService>();
+builder.Services.AddScoped<OrderStatusService>();
 var app = builder.Build();
 
 await RoleSeeder.SeedRolesAsync(app.Services);
