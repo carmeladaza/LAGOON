@@ -136,32 +136,32 @@
 
     <div class="col-12 col-lg-4">
         <div class="card shadow-sm h-100">
-            <div class="card-header bg-white">
-                <h2 class="h5 mb-0">Stall &amp; Menu Overview</h2>
+            <div class="card-header">
+                <h2 class="h5 mb-0">Stall snapshot</h2>
             </div>
             <div class="card-body d-flex flex-column justify-content-between">
                 <div>
                     <p class="text-muted small">
-                        Quick snapshot of your stall status and menu availability.
+                        A quick look at your menu activity and items customers can order.
                     </p>
                     <ul class="list-group list-group-flush mb-3">
                         <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                            Total Menu Items
-                            <span class="badge bg-secondary rounded-pill">@(ViewData["TotalMenuItems"] ?? 0)</span>
+                            Total menu items
+                            <span class="badge vendor-count-badge rounded-pill">@(ViewData["TotalMenuItems"] ?? 0)</span>
                         </li>
                         <li class="list-group-item d-flex justify-content-between align-items-center px-0">
-                            Marked Sold Out
+                            Marked sold out
                             <span class="badge bg-warning text-dark rounded-pill">@(ViewData["SoldOutMenuItems"] ?? 0)</span>
                         </li>
                     </ul>
                 </div>
 
                 <div class="d-grid gap-2">
-                    <a asp-controller="Vendor" asp-action="Menu" class="btn btn-outline-primary">
-                        Go to Menu Management
+                    <a asp-controller="Announcement" asp-action="CreateVendor" class="btn btn-primary">
+                        Post a stall announcement
                     </a>
-                    <a asp-controller="Vendor" asp-action="Availability" class="btn btn-outline-secondary">
-                        Configure Stall Availability
+                    <a asp-controller="Announcement" asp-action="Index" class="btn btn-outline-primary">
+                        View announcements
                     </a>
                 </div>
             </div>
