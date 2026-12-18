@@ -108,6 +108,24 @@ namespace LAGOON.Data
                 }
             }
 
+            const string vendor3Email = "vendor3@lagoon.pup.edu.ph";
+            var vendor3User = await userManager.FindByEmailAsync(vendor3Email);
+            if (vendor3User == null)
+            {
+                vendor3User = new ApplicationUser
+                {
+                    UserName = vendor3Email,
+                    Email = vendor3Email,
+                    FullName = "Kuya Ben (Stall 3 Owner)",
+                    EmailConfirmed = true
+                };
+                var vendor3Result = await userManager.CreateAsync(vendor3User, "Vendor@123");
+                if (vendor3Result.Succeeded)
+                {
+                    await userManager.AddToRoleAsync(vendor3User, AppConstants.VendorRole);
+                }
+            }
+
             if (!await context.VendorApplications.AnyAsync(a => a.UserId == vendorUser.Id))
             {
                 context.VendorApplications.Add(new VendorApplication
@@ -127,6 +145,44 @@ namespace LAGOON.Data
                     Status = VendorApplicationStatus.Approved
                 });
             }
+                var otherVendorResult = await userManager.CreateAsync(otherVendorUser, "Vendor@123");
+                if (otherVendorResult.Succeeded)
+                {
+                    await userManager.AddToRoleAsync(otherVendorUser, AppConstants.VendorRole);
+                }
+            }
+
+            if (!await context.VendorApplications.AnyAsync(a => a.UserId == vendorUser.Id))
+            {
+                context.VendorApplications.Add(new VendorApplication
+                {
+                    UserId = vendorUser.Id,
+                    StallName = "Ate Rica's Lagoon Silog",
+                    Status = VendorApplicationStatus.Approved
+                });
+            }
+
+            if (!await context.VendorApplications.AnyAsync(a => a.UserId == otherVendorUser.Id))
+            {
+                context.VendorApplications.Add(new VendorApplication
+                {
+                    UserId = otherVendorUser.Id,
+                    StallName = "Other Stall (Restricted)",
+                    Status = VendorApplicationStatus.Approved
+                });
+            }
+
+            if (!await context.VendorApplications.AnyAsync(a => a.UserId == vendor3User.Id))
+            {
+                context.VendorApplications.Add(new VendorApplication
+                {
+                    UserId = vendor3User.Id,
+                    StallName = "Kuya Ben's Pares & Mami",
+                    Status = VendorApplicationStatus.Approved
+                });
+            }
+
+            await context.SaveChangesAsync();
 
             await context.SaveChangesAsync();
 
@@ -196,6 +252,59 @@ namespace LAGOON.Data
                         Status = AppConstants.OrderStatus.Pending,
                         PaymentMethod = "Over-the-Counter Cash upon Pickup",
                         CreatedAt = DateTime.UtcNow
+                    }
+                );
+
+                await context.SaveChangesAsync();
+            }
+
+            if (!await context.Stalls.AnyAsync(s => s.OwnerUserId == vendor3User.Id))
+            {
+                var stall3 = new Stall
+                {
+                    Name = "Kuya Ben's Pares & Mami",
+                    IsOpen = true,
+                    OwnerUserId = vendor3User.Id
+                };
+
+                context.Stalls.Add(stall3);
+                await context.SaveChangesAsync();
+
+                context.Orders.AddRange(
+                    new Order
+                    {
+                        ReferenceNumber = "LGN-2026-0003",
+                        CustomerId = studentUser.Id,
+                        StallId = stall3.Id,
+                        StallName = stall3.Name,
+                        CustomerName = "Juan Dela Cruz (BSCS 2-1N)",
+                        CustomerNotes = "Extra chili garlic, separate sabaw",
+                        TotalAmount = 135.00m,
+                        Status = AppConstants.OrderStatus.Pending,
+                        PaymentMethod = "Over-the-Counter Cash upon Pickup",
+                        CreatedAt = DateTime.UtcNow.AddMinutes(-2),
+                        OrderItems = new List<OrderItem>
+                        {
+                            new() { ProductName = "Beef Pares w/ Fried Rice", Quantity = 1, UnitPrice = 95.00m },
+                            new() { ProductName = "Calamansi Juice", Quantity = 2, UnitPrice = 20.00m }
+                        }
+                    },
+                    new Order
+                    {
+                        ReferenceNumber = "LGN-2026-0004",
+                        CustomerId = studentUser.Id,
+                        StallId = stall3.Id,
+                        StallName = stall3.Name,
+                        CustomerName = "Alex Reyes",
+                        CustomerNotes = "No spring onions",
+                        TotalAmount = 75.00m,
+                        Status = AppConstants.OrderStatus.Preparing,
+                        PaymentMethod = "Over-the-Counter Cash upon Pickup",
+                        CreatedAt = DateTime.UtcNow.AddMinutes(-8),
+                        OrderItems = new List<OrderItem>
+                        {
+                            new() { ProductName = "Special Beef Mami", Quantity = 1, UnitPrice = 75.00m }
+                        }
                     }
                 );
 

@@ -63,6 +63,8 @@ builder.Services.Configure<RouteOptions>(options =>
     options.LowercaseUrls = true;
 });
 
+builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<LAGOON.Services.OrderStatusService>();
 var app = builder.Build();
 
 await RoleSeeder.SeedRolesAsync(app.Services);
