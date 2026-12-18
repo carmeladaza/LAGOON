@@ -13,26 +13,31 @@
     <a class="nav-link" asp-controller="Announcement" asp-action="Index">Announcements</a>
 </li>
 
+<li class="nav-item">
+    <a class="nav-link" asp-controller="Customer" asp-action="Stalls">Food stalls</a>
+</li>
+
+<li class="nav-item">
+    <a class="nav-link" asp-controller="Activity" asp-action="Approved">Activities</a>
+</li>
+
 @if (!isAuthenticated)
 {
     <li class="nav-item">
-        <a class="nav-link" asp-controller="Vendor" asp-action="Apply">Become a vendor</a>
+        <a class="nav-link" asp-controller="VendorApplication" asp-action="Apply">Become a vendor</a>
     </li>
 }
 
 @if (isStudentStaff)
 {
-    <li class="nav-item">
-        <a class="nav-link" asp-controller="Activity" asp-action="Create">Submit an activity</a>
-    </li>
-	<li class="nav-item">
-		<a class="nav-link" asp-controller="Customer" asp-action="Stalls">Food stalls</a>
-	</li>
 	<li class="nav-item">
 		<a class="nav-link" asp-controller="Customer" asp-action="Orders">My orders</a>
 	</li>
 	<li class="nav-item">
 		<a class="nav-link" asp-controller="Activity" asp-action="Approved">Activities &amp; latags</a>
+	</li>
+	<li class="nav-item">
+		<a class="nav-link" asp-controller="Activity" asp-action="Create">Submit an activity</a>
 	</li>
 	<li class="nav-item">
 		<a class="nav-link" asp-controller="Customer" asp-action="Map">Map</a>
