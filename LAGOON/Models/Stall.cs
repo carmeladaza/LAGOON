@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace LAGOON.Models
@@ -13,9 +13,6 @@ namespace LAGOON.Models
 
         public bool IsOpen { get; set; } = true;
 
-        public bool IsApproved { get; set; } = false;
-
-        // Links the stall directly to the authenticated Vendor user
         [Required]
         public string OwnerUserId { get; set; } = string.Empty;
 

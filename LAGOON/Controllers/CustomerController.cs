@@ -146,7 +146,11 @@ namespace LAGOON.Controllers
             }
 
             // 3. Generate Unique Reference Number & Save Order to Database
-            var customerId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "guest-student-staff";
+            var customerId = GetCurrentCustomerId();
+            if (string.IsNullOrEmpty(customerId))
+            {
+                customerId = "guest-student-staff";
+            }
             var customerName = User.Identity?.Name ?? "Student/Staff Customer";
 
             string refNumber;
@@ -184,20 +188,67 @@ namespace LAGOON.Controllers
         {
             if (string.IsNullOrWhiteSpace(referenceNumber))
             {
-                return RedirectToAction(nameof(Stalls));
+                return RedirectToAction(nameof(Orders));
             }
 
+            var customerId = GetCurrentCustomerId();
+
+            // Enforce strict order ownership: query requires BOTH matching ReferenceNumber AND current CustomerId
             var order = await _context.Orders
                 .AsNoTracking()
                 .Include(o => o.OrderItems)
-                .FirstOrDefaultAsync(o => o.ReferenceNumber == referenceNumber);
+                .FirstOrDefaultAsync(o =>
+                    o.ReferenceNumber == referenceNumber &&
+                    o.CustomerId == customerId);
 
+            // Return NotFound (404) if order does not exist OR belongs to another customer (prevents IDOR enumeration)
             if (order == null)
             {
                 return NotFound();
             }
 
             return View(order);
+        }
+
+        // GET: /Customer/Orders
+        [HttpGet]
+        public async Task<IActionResult> Orders()
+        {
+            var customerId = GetCurrentCustomerId();
+
+            var customerOrders = await _context.Orders
+                .AsNoTracking()
+                .Include(o => o.OrderItems)
+                .Where(o => o.CustomerId == customerId)
+                .OrderByDescending(o => o.CreatedAt)
+                .ToListAsync();
+
+            var activeStatuses = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "Pending",
+                "Preparing",
+                "Ready for Pickup"
+            };
+
+            var viewModel = new CustomerOrderHistoryViewModel
+            {
+                CustomerName = await GetCurrentCustomerNameAsync(),
+                ActiveOrders = customerOrders.Where(o => activeStatuses.Contains(o.Status)).ToList(),
+                PastOrders = customerOrders.Where(o => !activeStatuses.Contains(o.Status)).ToList()
+            };
+
+            return View(viewModel);
+        }
+
+        private string GetCurrentCustomerId()
+        {
+            return User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+        }
+
+        private Task<string> GetCurrentCustomerNameAsync()
+        {
+            var name = User.Identity?.Name ?? "Student/Staff Customer";
+            return Task.FromResult(name);
         }
 
         private async Task<PreOrderViewModel?> BuildPreOrderViewModelAsync(int stallId)

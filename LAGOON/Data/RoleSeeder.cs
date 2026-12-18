@@ -145,6 +145,32 @@ namespace LAGOON.Data
                     Status = VendorApplicationStatus.Approved
                 });
             }
+                var otherVendorResult = await userManager.CreateAsync(otherVendorUser, "Vendor@123");
+                if (otherVendorResult.Succeeded)
+                {
+                    await userManager.AddToRoleAsync(otherVendorUser, AppConstants.VendorRole);
+                }
+            }
+
+            if (!await context.VendorApplications.AnyAsync(a => a.UserId == vendorUser.Id))
+            {
+                context.VendorApplications.Add(new VendorApplication
+                {
+                    UserId = vendorUser.Id,
+                    StallName = "Ate Rica's Lagoon Silog",
+                    Status = VendorApplicationStatus.Approved
+                });
+            }
+
+            if (!await context.VendorApplications.AnyAsync(a => a.UserId == otherVendorUser.Id))
+            {
+                context.VendorApplications.Add(new VendorApplication
+                {
+                    UserId = otherVendorUser.Id,
+                    StallName = "Other Stall (Restricted)",
+                    Status = VendorApplicationStatus.Approved
+                });
+            }
 
             if (!await context.VendorApplications.AnyAsync(a => a.UserId == vendor3User.Id))
             {
@@ -155,6 +181,8 @@ namespace LAGOON.Data
                     Status = VendorApplicationStatus.Approved
                 });
             }
+
+            await context.SaveChangesAsync();
 
             await context.SaveChangesAsync();
 
