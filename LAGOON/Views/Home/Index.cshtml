@@ -1,8 +1,119 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@using LAGOON.Constants
+@{
+    ViewData["Title"] = "Home";
+    var isVendor = User.IsInRole(AppConstants.VendorRole);
+    var isAdmin = User.IsInRole(AppConstants.AdminRole);
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="landing-hero">
+    <div class="landing-copy">
+        @if (isVendor)
+        {
+            <p class="landing-eyebrow">PUP LAGOON · VENDOR PORTAL</p>
+            <h1>Manage your stall.<br />Track every order.<br /><span>All at Lagoon.</span></h1>
+            <p class="landing-lead">
+                Handle incoming pre-orders, update your menu items, and control your stall availability from one dashboard.
+            </p>
+
+            <div class="landing-actions">
+                <a class="landing-button landing-button-primary" asp-controller="Vendor" asp-action="Index">
+                    Incoming Orders <span aria-hidden="true">→</span>
+                </a>
+                <a class="landing-button landing-button-secondary" asp-controller="Vendor" asp-action="Menu">
+                    My Menu <span aria-hidden="true">→</span>
+                </a>
+                <a class="landing-button landing-button-secondary" asp-controller="Vendor" asp-action="Availability">
+                    Stall Status <span aria-hidden="true">→</span>
+                </a>
+            </div>
+
+            <p class="landing-note">Signed in as a vendor. Use these shortcuts to manage your stall.</p>
+        }
+        else if (isAdmin)
+        {
+            <p class="landing-eyebrow">PUP LAGOON · ADMIN PORTAL</p>
+            <h1>Review vendors.<br />Moderate posts.<br /><span>All at Lagoon.</span></h1>
+            <p class="landing-lead">
+                Approve vendor applications, review submitted activity and latag posts, and keep the Lagoon community running smoothly.
+            </p>
+
+            <div class="landing-actions">
+                <a class="landing-button landing-button-primary" asp-controller="Admin" asp-action="Index">
+                    Admin Dashboard <span aria-hidden="true">→</span>
+                </a>
+                <a class="landing-button landing-button-secondary" asp-controller="Admin" asp-action="VendorApplications">
+                    Vendor Applications <span aria-hidden="true">→</span>
+                </a>
+                <a class="landing-button landing-button-secondary" asp-controller="Admin" asp-action="PostReview">
+                    Post Review <span aria-hidden="true">→</span>
+                </a>
+            </div>
+
+            <p class="landing-note">Signed in as an admin. Use these shortcuts to manage the platform.</p>
+        }
+        else
+        {
+            <p class="landing-eyebrow">PUP LAGOON · CAMPUS ORDERS · COMMUNITY</p>
+            <h1>Good food.<br />Great moments.<br /><span>All at Lagoon.</span></h1>
+            <p class="landing-lead">
+                Discover campus food stalls, browse menus, and place your orders in one convenient community space.
+            </p>
+
+            <div class="landing-actions">
+                <a class="landing-button landing-button-primary" asp-controller="Customer" asp-action="Stalls">
+                    Explore food stalls <span aria-hidden="true">→</span>
+                </a>
+                <a class="landing-button landing-button-secondary" asp-controller="Activity" asp-action="Approved">
+                    View activities <span aria-hidden="true">→</span>
+                </a>
+            </div>
+
+            <p class="landing-note">Students and staff can browse stalls and track orders.</p>
+        }
+    </div>
+
+    <div class="landing-visual" aria-label="Preview of Lagoon campus ordering">
+        <div class="visual-dish-card">
+            <span class="visual-card-label">CAMPUS FAVORITE</span>
+            <div class="visual-dish-plate">
+                <div class="visual-dish">
+                    <span class="visual-dish-leaf leaf-one"></span>
+                    <span class="visual-dish-leaf leaf-two"></span>
+                    <span class="visual-dish-main"></span>
+                    <span class="visual-dish-accent"></span>
+                </div>
+            </div>
+            <div class="visual-dish-footer">
+                <strong>Lagoon Bestsellers</strong>
+                <span>Fresh · Local · Ready</span>
+            </div>
+        </div>
+
+        <div class="visual-order-card">
+            <div class="visual-order-title">
+                <span class="visual-order-mark">L</span>
+                <strong>LAGOON</strong>
+            </div>
+            <div class="visual-order-meta">PUP Lagoon · Stall 02</div>
+            <div class="visual-order-divider"></div>
+            <div class="visual-order-row"><span>Meal</span><strong>Campus Plate</strong></div>
+            <div class="visual-order-row"><span>Pickup</span><strong>12:30 PM</strong></div>
+            <div class="visual-order-divider"></div>
+            <div class="visual-order-status">
+                <span>ORDER STATUS</span>
+                <strong>READY</strong>
+            </div>
+            <div class="visual-order-barcode" aria-hidden="true">|||| ||| || |||| | ||| ||||</div>
+        </div>
+
+        <div class="visual-demo">
+            <span class="visual-demo-label">YOUR NEXT MEAL</span>
+            <div class="visual-demo-options">
+                <span>₱120</span>
+                <span class="active">Order now</span>
+                <span>Pickup</span>
+            </div>
+            <small><i></i> Stall accepting orders</small>
+        </div>
+    </div>
+</section>

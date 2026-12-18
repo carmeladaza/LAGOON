@@ -1,0 +1,55 @@
+﻿@model List<LAGOON.Models.Stall>
+@{
+    ViewData["Title"] = "Browse Food Stalls";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">PUP Lagoon Food Stalls</h2>
+            <p class="text-muted mb-0">Explore active food stalls and check their menus.</p>
+        </div>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary btn-sm">← Back to Home</a>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">No stalls found in the database yet.</div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var stall in Model)
+            {
+                <div class="col-md-4">
+                    <div class="card h-100 shadow-sm border-0">
+                        <div class="card-body d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title fw-bold mb-0">@stall.Name</h5>
+                                <span class="badge @(stall.IsOpen ? "bg-success" : "bg-secondary")">
+                                    @(stall.IsOpen ? "Open" : "Closed")
+                                </span>
+                            </div>
+                            <p class="text-muted small mb-3">Stall #@stall.Id.ToString("00")</p>
+
+                            <div class="mt-auto">
+                                @if (stall.IsOpen)
+                                {
+                                    <a asp-action="Menu" asp-route-id="@stall.Id" class="btn btn-success w-100">
+                                        View Menu
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a asp-action="Menu" asp-route-id="@stall.Id" class="btn btn-secondary w-100">
+                                        View Menu (Closed)
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,67 @@
+@{
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isStudentStaff = User.IsInRole("Student/Staff") || User.IsInRole("Customer");
+    var isVendor = User.IsInRole("Vendor");
+    var isAdmin = User.IsInRole("System Admin") || User.IsInRole("Admin");
+}
+
+<li class="nav-item">
+    <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
+</li>
+
+<li class="nav-item">
+    <a class="nav-link" asp-controller="Announcement" asp-action="Index">Announcements</a>
+</li>
+
+@if (!isAuthenticated)
+{
+    <li class="nav-item">
+        <a class="nav-link" asp-controller="Vendor" asp-action="Apply">Become a vendor</a>
+    </li>
+}
+
+@if (isStudentStaff)
+{
+    <li class="nav-item">
+        <a class="nav-link" asp-controller="Activity" asp-action="Create">Submit an activity</a>
+    </li>
+	<li class="nav-item">
+		<a class="nav-link" asp-controller="Customer" asp-action="Stalls">Food stalls</a>
+	</li>
+	<li class="nav-item">
+		<a class="nav-link" asp-controller="Customer" asp-action="Orders">My orders</a>
+	</li>
+	<li class="nav-item">
+		<a class="nav-link" asp-controller="Activity" asp-action="Approved">Activities &amp; latags</a>
+	</li>
+	<li class="nav-item">
+		<a class="nav-link" asp-controller="Customer" asp-action="Map">Map</a>
+	</li>
+}
+
+@if (isVendor)
+{
+   
+    <li class="nav-item">
+        <a class="nav-link" asp-controller="Vendor" asp-action="Index">Vendor Dashboard</a>
+    </li>
+	<li class="nav-item">
+		<a class="nav-link" asp-controller="Announcement" asp-action="CreateVendor">Post announcement</a>
+	</li>
+}
+
+@if (isAdmin)
+{
+	<li class="nav-item">
+		<a class="nav-link" asp-controller="Admin" asp-action="Index">Admin dashboard</a>
+	</li>
+	<li class="nav-item">
+		<a class="nav-link" asp-controller="Admin" asp-action="VendorApplications">Vendor applications</a>
+	</li>
+	<li class="nav-item">
+		<a class="nav-link" asp-controller="Admin" asp-action="PostReview">Post review</a>
+	</li>
+	<li class="nav-item">
+		<a class="nav-link" asp-controller="Announcement" asp-action="Admin">Manage announcements</a>
+	</li>
+}
