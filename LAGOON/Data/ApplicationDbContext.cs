@@ -16,6 +16,7 @@ namespace LAGOON.Data
         public DbSet<Order> Orders => Set<Order>();
         public DbSet<OrderItem> OrderItems => Set<OrderItem>();
         public DbSet<VendorApplication> VendorApplications => Set<VendorApplication>();
+        public DbSet<ActivityPost> ActivityPosts => Set<ActivityPost>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -48,6 +49,44 @@ namespace LAGOON.Data
                     .WithMany()
                     .HasForeignKey(a => a.UserId)
                     .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            builder.Entity<ActivityPost>(entity =>
+            {
+                entity.HasKey(post => post.Id);
+
+                entity.Property(post => post.Status)
+                    .HasConversion<string>()
+                    .HasMaxLength(30);
+
+                entity.Property(post => post.Title)
+                    .HasMaxLength(150)
+                    .IsRequired();
+
+                entity.Property(post => post.PostedByName)
+                    .HasMaxLength(150)
+                    .IsRequired();
+
+                entity.Property(post => post.PostType)
+                    .HasMaxLength(20)
+                    .IsRequired();
+
+                entity.Property(post => post.Description)
+                    .HasMaxLength(2000)
+                    .IsRequired();
+
+                entity.Property(post => post.Location)
+                    .HasMaxLength(250)
+                    .IsRequired();
+
+                entity.Property(post => post.ItemDescription)
+                    .HasMaxLength(500);
+
+                entity.Property(post => post.SubmitterId)
+                    .HasMaxLength(450)
+                    .IsRequired();
+
+                entity.HasIndex(post => post.Status);
             });
         }
     }

@@ -18,7 +18,6 @@
 
 @if (isStudentStaff)
 {
-    
     <li class="nav-item">
         <a class="nav-link" asp-controller="Activity" asp-action="Create">Submit an activity</a>
     </li>
@@ -38,18 +37,9 @@
 
 @if (isVendor)
 {
-    <li class="nav-item">
-        <a class="nav-link" asp-controller="Vendor" asp-action="Dashboard">Dashboard</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link" asp-controller="VendorOrder" asp-action="Index">Incoming orders</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link" asp-controller="Menu" asp-action="Index">Menu management</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link" asp-controller="Vendor" asp-action="Availability">Stall availability</a>
-    </li>
+	<li class="nav-item">
+		<a class="nav-link" asp-controller="Vendor" asp-action="Index">Vendor Dashboard</a>
+	</li>
 }
 
 @if (isAdmin)
