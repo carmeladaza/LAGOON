@@ -60,6 +60,11 @@ builder.Services.AddAuthorization(options =>
         policy.RequireRole(AppConstants.AdminRole));
 });
 
+builder.Services.Configure<RouteOptions>(options =>
+{
+    options.LowercaseUrls = true;
+});
+
 builder.Services.AddScoped<OrderStatusService>();
 var app = builder.Build();
 
