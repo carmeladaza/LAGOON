@@ -12,13 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace LAGOON.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-<<<<<<<< HEAD:LAGOON/Migrations/20261218045358_InitialClean.Designer.cs
-    [Migration("20261218045358_InitialClean")]
-    partial class InitialClean
-========
     [Migration("20261217174940_AddStallOrdersMenuItems")]
     partial class AddStallOrdersMenuItems
->>>>>>>> 80eca05bfa24885389e182a81c111710053d1275:LAGOON/Migrations/20261217174940_AddStallOrdersMenuItems.Designer.cs
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
