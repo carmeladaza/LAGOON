@@ -1,17 +1,61 @@
 @model IReadOnlyCollection<LAGOON.Models.ActivityPost>
-@{ ViewData["Title"] = "Approved activities"; }
-<h1>Activities and Latags</h1>
-<p class="text-muted">Only posts approved by a System Admin are shown here.</p>
+@{
+    ViewData["Title"] = "Activities & Latags";
+    var canSubmit = User.Identity?.IsAuthenticated == true && (User.IsInRole("Student/Staff") || User.IsInRole("Customer"));
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <span class="portal-eyebrow">Campus Schedule</span>
+        <h1 class="portal-title mt-3 mb-1">Activities &amp; <em>Latags</em></h1>
+        <p class="text-muted mb-0">Only posts approved by a System Admin are shown here.</p>
+    </div>
+
+    @if (canSubmit)
+    {
+        <a asp-controller="Activity" asp-action="Create" class="lagoon-btn-primary">
+            + Submit an activity
+        </a>
+    }
+</div>
+
 @if (!Model.Any())
 {
-    <div class="alert alert-info">There are no approved activities to display.</div>
+    <div class="portal-card p-5 text-center">
+        <span class="portal-icon-box portal-icon-sand mx-auto mb-3">&#128197;</span>
+        <h2 class="h5 fw-bold mb-1">No approved activities yet</h2>
+        <p class="text-muted small mb-0">Check back later for upcoming student org booths and Lagoon events.</p>
+    </div>
 }
 else
 {
-    <div class="row g-3">
+    <div class="row g-4">
         @foreach (var post in Model)
         {
-            <div class="col-md-6"><article class="card card-body h-100"><span class="badge text-bg-success align-self-start">@post.PostType</span><h2 class="h4 mt-2">@post.Title</h2><p>@post.Description</p><p class="mb-1"><strong>Posted by:</strong> @post.PostedByName</p><p class="mb-0"><strong>When:</strong> @post.Date.ToString("MMMM d, yyyy") at @post.Time.ToString(@"hh\:mm")<br /><strong>Where:</strong> @post.Location</p></article></div>
+            var isEvent = string.Equals(post.PostType?.ToString(), "Event", StringComparison.OrdinalIgnoreCase);
+            <div class="col-md-6">
+                <article class="portal-card p-4 h-100 d-flex flex-column">
+                    <div class="d-flex align-items-start gap-3 mb-3">
+                        <div class="rounded-3 text-center px-3 py-2 flex-shrink-0" style="background: var(--pastelsand); color: var(--ochre);">
+                            <div class="small fw-bold text-uppercase" style="font-size: 0.68rem;">@post.Date.ToString("MMM")</div>
+                            <div class="h4 fw-bold mb-0 lh-1">@post.Date.Day</div>
+                        </div>
+                        <div class="flex-grow-1">
+                            <span class="portal-badge @(isEvent ? "portal-badge-green" : "portal-badge-sand") mb-2">@post.PostType</span>
+                            <h2 class="h5 fw-bold mb-1">@post.Title</h2>
+                            <div class="small text-muted fw-semibold">Posted by @post.PostedByName</div>
+                        </div>
+                    </div>
+
+                    <p class="text-muted small flex-grow-1 mb-3">@post.Description</p>
+
+                    <div class="pt-3 border-top d-flex flex-wrap gap-3 small fw-semibold text-muted">
+                        <span>@post.Date.ToString("MMMM d, yyyy") at @post.Time.ToString(@"hh\:mm")</span>
+                        <span>&middot;</span>
+                        <span>@post.Location</span>
+                    </div>
+                </article>
+            </div>
         }
     </div>
 }

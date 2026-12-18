@@ -1,39 +1,101 @@
 @model IReadOnlyCollection<LAGOON.Models.Announcement>
-@{ ViewData["Title"] = "Announcements"; }
+@{
+    ViewData["Title"] = "Announcements";
+}
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
     <div>
-        <p class="text-uppercase small fw-semibold text-primary mb-2">PUP Lagoon updates</p>
-        <h1 class="mb-1">Announcements</h1>
+        <span class="portal-eyebrow">PUP Lagoon Updates</span>
+        <h1 class="portal-title mt-3 mb-1">Announcements</h1>
         <p class="text-muted mb-0">Closures, schedule changes, sold-out notices, and campus updates.</p>
     </div>
 </div>
 
 @if (!Model.Any())
 {
-    <div class="alert alert-info">There are no published announcements yet.</div>
+    <div class="portal-card p-5 text-center">
+        <span class="portal-icon-box portal-icon-mint mx-auto mb-3">&#128276;</span>
+        <h2 class="h5 fw-bold mb-1">No announcements yet</h2>
+        <p class="text-muted small mb-0">There are no published announcements at the moment.</p>
+    </div>
 }
 else
 {
-    <div class="row g-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 rounded-4 border p-3 mb-4" style="background: var(--sage); border-color: var(--line) !important;">
+        <div class="d-flex flex-wrap gap-2" role="group" aria-label="Filter announcements">
+            <button type="button" class="lagoon-btn-primary announcement-filter" data-filter="all">All</button>
+            <button type="button" class="lagoon-btn-outline announcement-filter" data-filter="vendor">Vendors</button>
+            <button type="button" class="lagoon-btn-outline announcement-filter" data-filter="admin">System Admin</button>
+        </div>
+        <span class="small fw-bold text-muted px-2" id="announcement-count">@Model.Count @(Model.Count == 1 ? "announcement" : "announcements")</span>
+    </div>
+
+    <div class="row g-4" id="announcement-list">
         @foreach (var announcement in Model)
         {
-            <article class="col-lg-6">
-                <div class="card card-body h-100 shadow-sm">
-                    <div class="d-flex justify-content-between gap-3 mb-2">
-                        <span class="badge @(announcement.SourceType == LAGOON.Models.AnnouncementSourceType.Admin ? "text-bg-primary" : "text-bg-success")">
-                            @(announcement.SourceType == LAGOON.Models.AnnouncementSourceType.Admin ? "LAGOON Admin" : "Vendor")
+            var isAdmin = announcement.SourceType == LAGOON.Models.AnnouncementSourceType.Admin;
+            <article class="col-md-6 col-xl-4 announcement-item" data-source="@(isAdmin ? "admin" : "vendor")">
+                <div class="portal-card h-100 d-flex flex-column overflow-hidden">
+                    <div class="p-4 flex-grow-1 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                            <span class="portal-badge @(isAdmin ? "portal-badge-sand" : "portal-badge-green")">
+                                @(isAdmin ? "LAGOON Admin" : "Vendor")
+                            </span>
+                            <small class="text-muted fw-semibold">@announcement.CreatedAtUtc.ToLocalTime().ToString("MMM d, yyyy")</small>
+                        </div>
+
+                        <span class="portal-icon-box @(isAdmin ? "portal-icon-sand" : "portal-icon-mint") mb-3">
+                            @(isAdmin ? Html.Raw("&#128276;") : Html.Raw("&#127978;"))
                         </span>
-                        <small class="text-muted">@announcement.CreatedAtUtc.ToLocalTime().ToString("MMM d, yyyy")</small>
+
+                        <h2 class="h5 fw-bold mb-2">@announcement.Title</h2>
+                        <p class="small text-muted mb-0 flex-grow-1">@announcement.Content</p>
                     </div>
-                    <h2 class="h4">@announcement.Title</h2>
-                    <p class="mb-2">@announcement.Content</p>
-                    @if (announcement.SourceType == LAGOON.Models.AnnouncementSourceType.Vendor && announcement.Stall is not null)
-                    {
-                        <small class="text-muted">From stall: <strong>@announcement.Stall.Name</strong></small>
-                    }
+
+                    <div class="px-4 py-3 border-top small text-muted" style="border-color: var(--line) !important;">
+                        @if (!isAdmin && announcement.Stall is not null)
+                        {
+                            <span>From stall: <strong class="text-dark">@announcement.Stall.Name</strong></span>
+                        }
+                        else
+                        {
+                            <span>Posted by: <strong class="text-dark">System Admin</strong></span>
+                        }
+                    </div>
                 </div>
             </article>
         }
     </div>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            const buttons = document.querySelectorAll('.announcement-filter');
+            const items = document.querySelectorAll('.announcement-item');
+            const countEl = document.getElementById('announcement-count');
+            if (!buttons.length) return;
+
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const filter = btn.dataset.filter;
+                    buttons.forEach(b => {
+                        b.classList.toggle('lagoon-btn-primary', b === btn);
+                        b.classList.toggle('lagoon-btn-outline', b !== btn);
+                    });
+
+                    let visible = 0;
+                    items.forEach(item => {
+                        const show = filter === 'all' || item.dataset.source === filter;
+                        item.classList.toggle('d-none', !show);
+                        if (show) visible++;
+                    });
+
+                    if (countEl) {
+                        countEl.textContent = `${visible} ${visible === 1 ? 'announcement' : 'announcements'}`;
+                    }
+                });
+            });
+        })();
+    </script>
 }

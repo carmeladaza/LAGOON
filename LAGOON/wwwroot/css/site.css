@@ -609,3 +609,312 @@ textarea.form-control {
   .nav-tabs { flex-wrap: nowrap; overflow-x: auto; }
   .nav-tabs .nav-link { white-space: nowrap; }
 }
+
+/* =========================================================
+   Figma Portal Design System Tokens & Shared Components
+   ========================================================= */
+:root {
+    --portal: #0D5C54;
+    --portal-hover: #0A4A43;
+    --cream: #FDFCF9;
+    --sage: #F1F2E8;
+    --line: #E4E5DC;
+    --charcoal: #141918;
+    --slate: #5A6562;
+    --pillsage: #E6EFE9;
+    --sand: #EEDBB3;
+    --mint: #D8EBE4;
+    --pastelsand: #F3E5C8;
+    --pastellime: #E3EED6;
+    --pastelpeach: #F2DFD3;
+    --rust: #873e32;
+    --ochre: #704b19;
+}
+
+.lagoon-body {
+    background: var(--cream);
+    color: var(--charcoal);
+    font-family: "Plus Jakarta Sans", "DM Sans", system-ui, sans-serif;
+}
+
+.site-navbar {
+    min-height: 72px;
+    background: rgba(253, 252, 249, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+}
+
+.site-brand {
+    color: var(--charcoal) !important;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+.site-brand-mark {
+    background: var(--portal);
+    color: #fff;
+    border-radius: 0.7rem;
+    font-weight: 800;
+}
+
+.site-brand-dot {
+    color: var(--portal);
+}
+
+.lagoon-nav-link {
+    position: relative;
+    color: var(--slate) !important;
+    font-size: 0.88rem;
+    font-weight: 700;
+    padding: 0.55rem 0.75rem !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+}
+
+    .lagoon-nav-link:hover,
+    .lagoon-nav-link:focus {
+        color: var(--portal) !important;
+        background: transparent !important;
+    }
+
+    .lagoon-nav-link.active {
+        color: var(--portal) !important;
+    }
+
+@media (min-width: 992px) {
+    .lagoon-nav-link.active::after {
+        content: "";
+        position: absolute;
+        left: 0.75rem;
+        right: 0.75rem;
+        bottom: 0;
+        height: 2.5px;
+        border-radius: 999px;
+        background: var(--portal);
+    }
+}
+
+.site-user-greeting {
+    color: var(--portal) !important;
+    font-size: 0.86rem;
+    font-weight: 700;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    background: var(--pillsage);
+}
+
+.lagoon-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    background: var(--portal);
+    border: 1px solid var(--portal);
+    color: #fff !important;
+    border-radius: 999px;
+    padding: 0.55rem 1.15rem;
+    font-weight: 800;
+    font-size: 0.86rem;
+}
+
+    .lagoon-btn-primary:hover {
+        background: var(--portal-hover);
+        border-color: var(--portal-hover);
+        color: #fff !important;
+    }
+
+.lagoon-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    background: #fff;
+    border: 1px solid var(--line);
+    color: var(--charcoal) !important;
+    border-radius: 999px;
+    padding: 0.5rem 1.05rem;
+    font-weight: 700;
+    font-size: 0.86rem;
+}
+
+    .lagoon-btn-outline:hover {
+        background: var(--pillsage);
+        border-color: var(--portal);
+        color: var(--portal) !important;
+    }
+
+.site-footer {
+    background: var(--sage);
+    border-top: 1px solid var(--line);
+}
+
+/* Shared Figma Typography & Surface Utilities */
+.portal-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--pillsage);
+    padding: 0.38rem 0.8rem;
+    color: var(--portal);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+    .portal-eyebrow::before {
+        content: "";
+        width: 0.42rem;
+        height: 0.42rem;
+        border-radius: 50%;
+        background: var(--portal);
+    }
+
+.portal-title {
+    color: var(--charcoal);
+    font-family: "Plus Jakarta Sans", "Manrope", sans-serif;
+    font-size: clamp(2.1rem, 4.2vw, 3.25rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 1.08;
+}
+
+    .portal-title em {
+        font-family: "Playfair Display", Georgia, serif;
+        font-style: italic;
+        font-weight: 600;
+        color: var(--portal);
+    }
+
+.portal-card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 1.25rem;
+    box-shadow: 0 6px 20px rgba(25, 61, 51, 0.04);
+}
+
+/* =========================================================
+   Figma Split Panel, Icon Boxes & Badges (Batch 2)
+   ========================================================= */
+.portal-teal-panel {
+    position: relative;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    background: var(--portal);
+    color: #fff;
+    padding: 2.25rem;
+}
+
+    .portal-teal-panel::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        opacity: 0.16;
+        background-image: radial-gradient(#d8ebe4 1.2px, transparent 1.2px);
+        background-size: 18px 18px;
+        pointer-events: none;
+    }
+
+.portal-eyebrow-light {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 999px;
+    background: var(--portal-hover);
+    padding: 0.35rem 0.8rem;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+    .portal-eyebrow-light::before {
+        content: "";
+        width: 0.42rem;
+        height: 0.42rem;
+        border-radius: 50%;
+        background: var(--pastellime);
+    }
+
+.portal-icon-box {
+    display: inline-grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.8rem;
+    flex-shrink: 0;
+    font-size: 1.2rem;
+}
+
+.portal-icon-mint {
+    background: var(--mint);
+    color: var(--portal);
+}
+
+.portal-icon-sand {
+    background: var(--pastelsand);
+    color: var(--ochre);
+}
+
+.portal-icon-lime {
+    background: var(--pastellime);
+    color: var(--portal-hover);
+}
+
+.portal-icon-peach {
+    background: var(--pastelpeach);
+    color: var(--rust);
+}
+
+.portal-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    border-radius: 999px;
+    padding: 0.28rem 0.65rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+.portal-badge-green {
+    background: var(--pillsage);
+    color: var(--portal);
+}
+
+.portal-badge-sand {
+    background: var(--pastelsand);
+    color: var(--ochre);
+}
+
+.portal-badge-rose {
+    background: var(--pastelpeach);
+    color: var(--rust);
+}
+
+.portal-badge-neutral {
+    background: var(--sage);
+    color: var(--slate);
+}
+
+.portal-vendor-link {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    background: var(--sage);
+    padding: 0.8rem 1rem;
+    text-decoration: none;
+    color: var(--slate);
+    transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+    .portal-vendor-link:hover {
+        background: var(--pillsage);
+        border-color: var(--portal);
+        color: var(--charcoal);
+    }

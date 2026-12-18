@@ -3,46 +3,105 @@
     ViewData["Title"] = "Log in";
 }
 
-<div class="lagoon-page lagoon-auth-page"><div class="row justify-content-center">
-    <div class="col-md-7 col-lg-5">
-        <div class="lagoon-form-card card card-body">
-        <div class="lagoon-page-heading text-center">
-            <span class="section-label">Welcome back</span>
-            <h1>Log in</h1>
-        </div>
-        <p class="text-muted mb-4">Use the email and password you registered with.</p>
+<div class="row g-4 align-items-stretch justify-content-center py-2">
+    <div class="col-lg-6">
+        <div class="portal-card p-4 p-sm-5 h-100">
+            <span class="portal-eyebrow">Welcome back</span>
+            <h1 class="portal-title mt-3 mb-2">Log in to <em>LAGOON.</em></h1>
+            <p class="text-muted mb-4">Access your pre-orders, stall updates, and campus schedules.</p>
 
-        <form asp-controller="Account" asp-action="Login" method="post" novalidate>
-            <input type="hidden" asp-for="ReturnUrl" />
-            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <form asp-controller="Account" asp-action="Login" method="post" novalidate>
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
 
-            <div class="mb-3">
-                <label asp-for="Email" class="form-label"></label>
-                <input asp-for="Email" class="form-control" autocomplete="username" />
-                <span asp-validation-for="Email" class="text-danger small"></span>
-            </div>
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label fw-bold small"></label>
+                    <input asp-for="Email" class="form-control bg-light-subtle" autocomplete="username" placeholder="PUP webmail or vendor email" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
 
-            <div class="mb-3">
-                <label asp-for="Password" class="form-label"></label>
-                <input asp-for="Password" class="form-control" autocomplete="current-password" />
-                <span asp-validation-for="Password" class="text-danger small"></span>
-            </div>
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label fw-bold small"></label>
+                    <input asp-for="Password" class="form-control bg-light-subtle" autocomplete="current-password" placeholder="Enter your password" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
 
-            <div class="form-check mb-4">
-                <input asp-for="RememberMe" class="form-check-input" />
-                <label asp-for="RememberMe" class="form-check-label"></label>
-            </div>
+                <div class="form-check mb-4">
+                    <input asp-for="RememberMe" class="form-check-input" />
+                    <label asp-for="RememberMe" class="form-check-label small fw-semibold text-muted"></label>
+                </div>
 
-            <button type="submit" class="btn btn-primary w-100">Log in</button>
+                <button type="submit" class="lagoon-btn-primary w-100 py-2">Log in &rarr;</button>
+            </form>
 
-            <p class="mt-3 text-center small">
-                No account yet? <a asp-controller="Account" asp-action="Register">Sign up</a>
-                or <a asp-controller="VendorApplication" asp-action="Apply">apply as a vendor</a>.
+            <p class="mt-4 mb-3 text-center small text-muted">
+                Don&rsquo;t have an account?
+                <a asp-controller="Account" asp-action="Register" class="fw-bold text-decoration-none" style="color: var(--portal);">Create account</a>
             </p>
-        </form>
+
+            <a asp-controller="VendorApplication" asp-action="Apply" class="portal-vendor-link">
+                <span class="portal-icon-box portal-icon-sand">&#127978;</span>
+                <span class="flex-grow-1 small">
+                    Are you a Lagoon stall owner?
+                    <strong class="d-block" style="color: var(--portal);">Apply as a Vendor</strong>
+                </span>
+                <span class="fw-bold" style="color: var(--portal);">&nearr;</span>
+            </a>
         </div>
     </div>
-</div></div>
+
+    <div class="col-lg-6">
+        <aside class="portal-teal-panel h-100 d-flex flex-column justify-content-between">
+            <div>
+                <span class="portal-eyebrow-light">Life around the Lagoon</span>
+                <h2 class="mt-4 fw-bold display-6" style="line-height: 1.12; letter-spacing: -0.03em; color: #fff;">
+                    Your campus day,<br />
+                    <em style="font-family: 'Playfair Display', Georgia, serif; color: var(--sand); font-weight: 600;">a little easier.</em>
+                </h2>
+                <p class="mt-3 small" style="color: var(--mint); max-width: 22rem;">
+                    From lunch orders to student booths, keep up with what matters at the PUP Lagoon.
+                </p>
+            </div>
+
+            <div class="my-4 d-flex flex-column gap-3" style="position: relative; z-index: 1;">
+                <div class="bg-white rounded-4 p-3 shadow text-dark" style="max-width: 22rem; transform: rotate(-2deg);">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="portal-icon-box portal-icon-mint" style="width: 2.2rem; height: 2.2rem; font-size: 1rem;">&#128717;</span>
+                            <div>
+                                <div class="small text-muted fw-bold" style="line-height: 1.1;">Order #1048</div>
+                                <div class="fw-bold small">Preparing</div>
+                            </div>
+                        </div>
+                        <span class="portal-badge portal-badge-green">In progress</span>
+                    </div>
+                    <div class="d-flex gap-1 mt-2">
+                        <span class="flex-fill rounded-pill" style="height: 5px; background: var(--portal);"></span>
+                        <span class="flex-fill rounded-pill" style="height: 5px; background: var(--portal);"></span>
+                        <span class="flex-fill rounded-pill" style="height: 5px; background: var(--mint);"></span>
+                        <span class="flex-fill rounded-pill" style="height: 5px; background: var(--mint);"></span>
+                    </div>
+                    <div class="small text-muted mt-2 fw-semibold">Pickup at the stall</div>
+                </div>
+
+                <div class="rounded-4 p-3 shadow ms-auto text-dark" style="background: var(--sand); max-width: 20rem; transform: rotate(2deg);">
+                    <div class="d-flex align-items-start gap-2">
+                        <span class="portal-icon-box portal-icon-sand" style="background: #fff1d6; width: 2.2rem; height: 2.2rem; font-size: 1rem;">&#128197;</span>
+                        <div>
+                            <div class="small fw-bold" style="color: var(--ochre);">Today at the Lagoon</div>
+                            <div class="fw-bold">Student Org Booth</div>
+                            <div class="small" style="color: var(--ochre);">10:00 AM &ndash; 4:00 PM</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-3 small fw-semibold" style="border-top: 1px solid rgba(255,255,255,0.2); color: var(--mint);">
+                PUP Main Campus &middot; Sta. Mesa, Manila
+            </div>
+        </aside>
+    </div>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

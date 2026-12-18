@@ -3,49 +3,89 @@
     ViewData["Title"] = "Admin Dashboard";
 }
 
-<div class="container py-4">
-    <div class="p-4 mb-4 rounded-3 bg-light border">
-        <span class="badge bg-dark mb-2">System Admin</span>
-        <h1 class="h3 fw-bold mb-1">Admin Dashboard</h1>
-        <p class="text-muted mb-0">Welcome, @Model.AdminName. Review vendor applications, submitted posts and announcements.</p>
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <span class="portal-eyebrow">System Admin</span>
+        <h1 class="portal-title mt-3 mb-1">Lagoon <em>Dashboard</em></h1>
+        <p class="text-muted mb-0">Welcome, @Model.AdminName. Review vendor applications, submitted posts, and announcements.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <span class="lagoon-btn-outline text-muted">@DateTime.Now.ToString("ddd, MMM d, yyyy")</span>
+        <a asp-controller="Announcement" asp-action="Admin" class="lagoon-btn-primary">+ Post Announcement</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="portal-card p-4 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="portal-icon-box portal-icon-mint">&#127978;</span>
+                <span class="portal-badge portal-badge-sand">Awaiting review</span>
+            </div>
+            <div class="display-6 fw-bold mb-1">@Model.PendingVendorApplications</div>
+            <div class="small fw-bold text-muted">Pending Vendor Applications</div>
+        </div>
     </div>
 
-    <div class="row g-3">
-        <div class="col-md-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body d-flex flex-column">
-                    <h2 class="h5 card-title">Vendor Applications</h2>
-                    <p class="display-6 fw-bold mb-0">@Model.PendingVendorApplications</p>
-                    <p class="text-muted small">pending approval</p>
-                    <ul class="list-unstyled small text-muted mb-3">
-                        <li>Approved vendors: @Model.ApprovedVendors</li>
-                        <li>Rejected applications: @Model.RejectedVendorApplications</li>
-                    </ul>
-                    <a asp-action="VendorApplications" class="btn btn-primary mt-auto">Review applications</a>
-                </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="portal-card p-4 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="portal-icon-box portal-icon-sand">&#128197;</span>
+                <span class="portal-badge portal-badge-sand">Awaiting review</span>
             </div>
+            <div class="display-6 fw-bold mb-1">@Model.PendingPosts</div>
+            <div class="small fw-bold text-muted">Pending Activity/Latag Posts</div>
         </div>
+    </div>
 
-        <div class="col-md-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body d-flex flex-column">
-                    <h2 class="h5 card-title">Event &amp; Latag Posts</h2>
-                    <p class="display-6 fw-bold mb-0">@Model.PendingPosts</p>
-                    <p class="text-muted small">pending review</p>
-                    <a asp-controller="Admin" asp-action="PostReview" class="btn btn-outline-primary mt-auto">Review posts</a>
-                </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="portal-card p-4 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="portal-icon-box portal-icon-lime">&#128717;</span>
+                <span class="portal-badge portal-badge-green">Approved</span>
             </div>
+            <div class="display-6 fw-bold mb-1">@Model.ApprovedVendors</div>
+            <div class="small fw-bold text-muted">Approved Vendors</div>
         </div>
+    </div>
 
-        <div class="col-md-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body d-flex flex-column">
-                    <h2 class="h5 card-title">Announcements</h2>
-                    <p class="display-6 fw-bold mb-0">@Model.Announcements</p>
-                    <p class="text-muted small">published</p>
-                    <a asp-controller="Announcement" asp-action="Admin" class="btn btn-outline-primary mt-auto">Manage announcements</a>
-                </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="portal-card p-4 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <span class="portal-icon-box portal-icon-peach">&#128276;</span>
+                <span class="portal-badge portal-badge-green">Published</span>
             </div>
+            <div class="display-6 fw-bold mb-1">@Model.Announcements</div>
+            <div class="small fw-bold text-muted">Published Announcements</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="portal-card p-4 h-100 d-flex flex-column">
+            <h2 class="h5 fw-bold mb-2">Vendor Applications</h2>
+            <p class="small text-muted mb-3">
+                Approved vendors: <strong>@Model.ApprovedVendors</strong> &middot;
+                Rejected: <strong>@Model.RejectedVendorApplications</strong>
+            </p>
+            <a asp-action="VendorApplications" class="lagoon-btn-primary mt-auto w-100">Review applications</a>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="portal-card p-4 h-100 d-flex flex-column">
+            <h2 class="h5 fw-bold mb-2">Event &amp; Latag Posts</h2>
+            <p class="small text-muted mb-3">Approve or reject submitted student org booths and campus events.</p>
+            <a asp-controller="Admin" asp-action="PostReview" class="lagoon-btn-outline mt-auto w-100">Review posts</a>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="portal-card p-4 h-100 d-flex flex-column">
+            <h2 class="h5 fw-bold mb-2">Announcements</h2>
+            <p class="small text-muted mb-3">Publish stall closures, schedule changes, and campus-wide updates.</p>
+            <a asp-controller="Announcement" asp-action="Admin" class="lagoon-btn-outline mt-auto w-100">Manage announcements</a>
         </div>
     </div>
 </div>
