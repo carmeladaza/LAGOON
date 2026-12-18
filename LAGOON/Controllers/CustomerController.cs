@@ -30,6 +30,13 @@ namespace LAGOON.Controllers
             return View();
         }
 
+        // GET: /Customer/Map
+        [HttpGet]
+        public IActionResult Map()
+        {
+            return View();
+        }
+
         // GET: /Customer/Menu/1
         public IActionResult Menu(int id = 1)
         {
