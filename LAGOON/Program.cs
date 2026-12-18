@@ -3,12 +3,12 @@ using LAGOON.Constants;
 using LAGOON.Data;
 using LAGOON.Models;
 using Microsoft.AspNetCore.Authorization;
+using LAGOON.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllersWithViews();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
@@ -57,6 +57,8 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy(AppConstants.AdminPolicy, policy =>
         policy.RequireRole(AppConstants.AdminRole));
 });
+builder.Services.AddControllersWithViews();
+builder.Services.AddSingleton<IActivityPostStore, ActivityPostStore>();
 
 builder.Services.Configure<RouteOptions>(options =>
 {

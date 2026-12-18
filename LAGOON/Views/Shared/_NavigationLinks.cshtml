@@ -1,48 +1,50 @@
 @{
-	var isAuthenticated = User.Identity?.IsAuthenticated == true;
-	var isStudentStaff = User.IsInRole("Student/Staff") || User.IsInRole("Customer");
-	var isVendor = User.IsInRole("Vendor");
-	var isAdmin = User.IsInRole("System Admin") || User.IsInRole("Admin");
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isStudentStaff = User.IsInRole("Student/Staff") || User.IsInRole("Customer");
+    var isVendor = User.IsInRole("Vendor");
+    var isAdmin = User.IsInRole("System Admin") || User.IsInRole("Admin");
 }
 
 <li class="nav-item">
-	<a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
+    <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
 </li>
 
 @if (!isAuthenticated)
 {
-	<li class="nav-item">
-		<a class="nav-link" asp-controller="Vendor" asp-action="Apply">Become a vendor</a>
-	</li>
+    <li class="nav-item">
+        <a class="nav-link" asp-controller="Vendor" asp-action="Apply">Become a vendor</a>
+    </li>
 }
 
 @if (isStudentStaff)
 {
+    
+    <li class="nav-item">
+        <a class="nav-link" asp-controller="Activity" asp-action="Create">Submit an activity</a>
+    </li>
 	<li class="nav-item">
 		<a class="nav-link" asp-controller="Customer" asp-action="Stalls">Food stalls</a>
 	</li>
 	<li class="nav-item">
 		<a class="nav-link" asp-controller="Customer" asp-action="Orders">My orders</a>
 	</li>
-	<li class="nav-item">
-		<a class="nav-link" asp-controller="Activity" asp-action="Index">Activities &amp; latags</a>
-	</li>
+	
 }
 
 @if (isVendor)
 {
-	<li class="nav-item">
-		<a class="nav-link" asp-controller="Vendor" asp-action="Dashboard">Dashboard</a>
-	</li>
-	<li class="nav-item">
-		<a class="nav-link" asp-controller="VendorOrder" asp-action="Index">Incoming orders</a>
-	</li>
-	<li class="nav-item">
-		<a class="nav-link" asp-controller="Menu" asp-action="Index">Menu management</a>
-	</li>
-	<li class="nav-item">
-		<a class="nav-link" asp-controller="Vendor" asp-action="Availability">Stall availability</a>
-	</li>
+    <li class="nav-item">
+        <a class="nav-link" asp-controller="Vendor" asp-action="Dashboard">Dashboard</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" asp-controller="VendorOrder" asp-action="Index">Incoming orders</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" asp-controller="Menu" asp-action="Index">Menu management</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" asp-controller="Vendor" asp-action="Availability">Stall availability</a>
+    </li>
 }
 
 @if (isAdmin)
