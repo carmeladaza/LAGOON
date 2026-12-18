@@ -1,15 +1,22 @@
 ﻿using System.Security.Claims;
+using LAGOON.Constants;
+using LAGOON.Data;
 using LAGOON.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace LAGOON.Controllers
 {
+    [Authorize(Policy = AppConstants.StudentStaffPolicy)]
     public class CustomerController : Controller
     {
-        // Temporary thread-safe in-memory store until Issue #2 (ApplicationDbContext) is merged
-        // TODO: Replace _orders with _context.Orders and _context.OrderItems once Issue #2 is merged
-        private static readonly List<Order> _orders = new();
-        private static readonly object _orderLock = new();
+        private readonly ApplicationDbContext _context;
+
+        public CustomerController(ApplicationDbContext context)
+        {
+            _context = context;
+        }
 
         public IActionResult Index()
         {
@@ -17,36 +24,71 @@ namespace LAGOON.Controllers
         }
 
         // GET: /Customer/Stalls
-        public IActionResult Stalls()
+        public async Task<IActionResult> Stalls()
         {
-            // TODO: Fetch registered & approved stalls from _context.Stalls once Issue #2 is merged
+            var stalls = await _context.Stalls
+                .AsNoTracking()
+                .OrderBy(s => s.Name)
+                .ToListAsync();
+
+            return View(stalls);
+        }
+
+        // GET: /Customer/Map
+        [HttpGet]
+        public IActionResult Map()
+        {
             return View();
         }
 
         // GET: /Customer/Menu/1
-        public IActionResult Menu(int id = 1)
+        public async Task<IActionResult> Menu(int id = 1)
         {
-            // TODO: Fetch stall details and menu items by stall id from _context once Issues #2 & #18 are merged
-            ViewBag.StallId = id;
-            ViewBag.IsStallOpen = (id != 3); // Stall #3 simulates a Closed stall
-            return View();
+            var stall = await _context.Stalls
+                .AsNoTracking()
+                .FirstOrDefaultAsync(s => s.Id == id);
+
+            if (stall == null)
+            {
+                return NotFound();
+            }
+
+            var menuItems = await _context.MenuItems
+                .AsNoTracking()
+                .Where(m => m.StallId == id)
+                .OrderBy(m => m.Name)
+                .ToListAsync();
+
+            ViewBag.StallId = stall.Id;
+            ViewBag.StallName = stall.Name;
+            ViewBag.IsStallOpen = stall.IsOpen;
+
+            return View(menuItems);
         }
 
         // GET: /Customer/PreOrder/1
         [HttpGet]
-        public IActionResult PreOrder(int id = 1)
+        public async Task<IActionResult> PreOrder(int id = 1)
         {
-            var model = BuildPreOrderViewModel(id);
+            var model = await BuildPreOrderViewModelAsync(id);
+            if (model == null)
+            {
+                return NotFound();
+            }
+
             return View(model);
         }
 
         // POST: /Customer/PreOrder
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult PreOrder(PreOrderViewModel submission)
+        public async Task<IActionResult> PreOrder(PreOrderViewModel submission)
         {
-            // Re-fetch authoritative stall & product data from server (never trust client-posted prices/availability)
-            var catalog = BuildPreOrderViewModel(submission.StallId);
+            var catalog = await BuildPreOrderViewModelAsync(submission.StallId);
+            if (catalog == null)
+            {
+                return NotFound();
+            }
 
             // 1. Validate Stall Status
             if (!catalog.IsStallOpen)
@@ -74,7 +116,6 @@ namespace LAGOON.Controllers
                     return View(MergeSubmittedQuantities(catalog, submission.Items));
                 }
 
-                // Preserve user input in catalog for re-rendering if validation fails
                 catalogItem.Quantity = submittedItem.Quantity;
 
                 if (submittedItem.Quantity < 0 || submittedItem.Quantity > 50)
@@ -94,7 +135,7 @@ namespace LAGOON.Controllers
                         {
                             MenuItemId = catalogItem.MenuItemId,
                             ProductName = catalogItem.Name,
-                            UnitPrice = catalogItem.UnitPrice, // Snapshot authoritative unit price
+                            UnitPrice = catalogItem.UnitPrice,
                             Quantity = submittedItem.Quantity
                         });
                     }
@@ -111,61 +152,63 @@ namespace LAGOON.Controllers
                 return View(catalog);
             }
 
-            // 3. Generate Unique Reference Number & Save Order
-            var customerId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "guest-student-staff";
+            // 3. Generate Unique Reference Number & Save Order to Database
+            var customerId = GetCurrentCustomerId();
+            if (string.IsNullOrEmpty(customerId))
+            {
+                customerId = "guest-student-staff";
+            }
             var customerName = User.Identity?.Name ?? "Student/Staff Customer";
 
-            Order createdOrder;
-            lock (_orderLock)
+            string refNumber;
+            do
             {
-                string refNumber;
-                do
-                {
-                    var datePart = DateTime.UtcNow.AddHours(8).ToString("yyyyMMdd");
-                    var randomPart = Random.Shared.Next(1000, 9999);
-                    refNumber = $"LGN-{datePart}-{randomPart}";
-                }
-                while (_orders.Any(o => o.ReferenceNumber == refNumber));
-
-                createdOrder = new Order
-                {
-                    Id = _orders.Count + 1,
-                    ReferenceNumber = refNumber,
-                    CustomerId = customerId,
-                    CustomerName = customerName,
-                    StallId = catalog.StallId,
-                    StallName = catalog.StallName,
-                    TotalAmount = selectedOrderItems.Sum(i => i.UnitPrice * i.Quantity),
-                    Status = "Pending",
-                    PaymentMethod = "Over-the-Counter Cash upon Pickup",
-                    CreatedAt = DateTime.UtcNow,
-                    OrderItems = selectedOrderItems
-                };
-
-                _orders.Add(createdOrder);
+                var datePart = DateTime.UtcNow.AddHours(8).ToString("yyyyMMdd");
+                var randomPart = Random.Shared.Next(1000, 9999);
+                refNumber = $"LGN-{datePart}-{randomPart}";
             }
+            while (await _context.Orders.AnyAsync(o => o.ReferenceNumber == refNumber));
 
-            // TODO: Persist createdOrder via _context.Orders.Add(createdOrder); await _context.SaveChangesAsync(); once Issue #2 is merged
+            var createdOrder = new Order
+            {
+                ReferenceNumber = refNumber,
+                CustomerId = customerId,
+                CustomerName = customerName,
+                StallId = catalog.StallId,
+                StallName = catalog.StallName,
+                TotalAmount = selectedOrderItems.Sum(i => i.UnitPrice * i.Quantity),
+                Status = AppConstants.OrderStatus.Pending,
+                PaymentMethod = "Over-the-Counter Cash upon Pickup",
+                CreatedAt = DateTime.UtcNow,
+                OrderItems = selectedOrderItems
+            };
+
+            _context.Orders.Add(createdOrder);
+            await _context.SaveChangesAsync();
 
             return RedirectToAction(nameof(OrderConfirmation), new { referenceNumber = createdOrder.ReferenceNumber });
         }
 
         // GET: /Customer/OrderConfirmation?referenceNumber=LGN-20261214-1234
         [HttpGet]
-        public IActionResult OrderConfirmation(string referenceNumber)
+        public async Task<IActionResult> OrderConfirmation(string referenceNumber)
         {
             if (string.IsNullOrWhiteSpace(referenceNumber))
             {
-                return RedirectToAction(nameof(Stalls));
+                return RedirectToAction(nameof(Orders));
             }
 
-            Order? order;
-            lock (_orderLock)
-            {
-                order = _orders.FirstOrDefault(o =>
-                    o.ReferenceNumber.Equals(referenceNumber, StringComparison.OrdinalIgnoreCase));
-            }
+            var customerId = GetCurrentCustomerId();
 
+            // Enforce strict order ownership: query requires BOTH matching ReferenceNumber AND current CustomerId
+            var order = await _context.Orders
+                .AsNoTracking()
+                .Include(o => o.OrderItems)
+                .FirstOrDefaultAsync(o =>
+                    o.ReferenceNumber == referenceNumber &&
+                    o.CustomerId == customerId);
+
+            // Return NotFound (404) if order does not exist OR belongs to another customer (prevents IDOR enumeration)
             if (order == null)
             {
                 return NotFound();
@@ -174,38 +217,80 @@ namespace LAGOON.Controllers
             return View(order);
         }
 
-        private static PreOrderViewModel BuildPreOrderViewModel(int stallId)
+        // GET: /Customer/Orders
+        [HttpGet]
+        public async Task<IActionResult> Orders()
         {
-            bool isStallOpen = (stallId != 3);
+            var customerId = GetCurrentCustomerId();
 
-            if (stallId == 3)
+            var customerOrders = await _context.Orders
+                .AsNoTracking()
+                .Include(o => o.OrderItems)
+                .Where(o => o.CustomerId == customerId)
+                .OrderByDescending(o => o.CreatedAt)
+                .ToListAsync();
+
+            var activeStatuses = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
-                return new PreOrderViewModel
-                {
-                    StallId = 3,
-                    StallName = "Lagoon Noodle House",
-                    StallSubtitle = "Stall #07 • Noodles & Dimsum",
-                    IsStallOpen = false,
-                    Items = new List<PreOrderItemInput>
-                    {
-                        new() { MenuItemId = 301, Name = "Beef Wanton Noodle Soup", Description = "Savory beef broth with handmade egg noodles.", UnitPrice = 80.00m, IsAvailable = true, Quantity = 0 },
-                        new() { MenuItemId = 302, Name = "Pork Siomai (4 pcs)", Description = "Steamed pork & shrimp siomai with chili garlic.", UnitPrice = 45.00m, IsAvailable = true, Quantity = 0 }
-                    }
-                };
+                "Pending",
+                "Preparing",
+                "Ready for Pickup"
+            };
+
+            var viewModel = new CustomerOrderHistoryViewModel
+            {
+                CustomerName = await GetCurrentCustomerNameAsync(),
+                ActiveOrders = customerOrders.Where(o => activeStatuses.Contains(o.Status)).ToList(),
+                PastOrders = customerOrders.Where(o => !activeStatuses.Contains(o.Status)).ToList()
+            };
+
+            return View(viewModel);
+        }
+
+        private string GetCurrentCustomerId()
+        {
+            return User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+        }
+
+        private Task<string> GetCurrentCustomerNameAsync()
+        {
+            var name = User.Identity?.Name ?? "Student/Staff Customer";
+            return Task.FromResult(name);
+        }
+
+        private async Task<PreOrderViewModel?> BuildPreOrderViewModelAsync(int stallId)
+        {
+            var stall = await _context.Stalls
+                .AsNoTracking()
+                .FirstOrDefaultAsync(s => s.Id == stallId);
+
+            if (stall == null)
+            {
+                return null;
             }
+
+            var menuItems = await _context.MenuItems
+                .AsNoTracking()
+                .Where(m => m.StallId == stallId)
+                .OrderBy(m => m.Name)
+                .Select(m => new PreOrderItemInput
+                {
+                    MenuItemId = m.Id,
+                    Name = m.Name,
+                    Description = m.Description,
+                    UnitPrice = m.Price,
+                    IsAvailable = m.IsAvailable,
+                    Quantity = 0
+                })
+                .ToListAsync();
 
             return new PreOrderViewModel
             {
-                StallId = stallId,
-                StallName = "Lagoon Sisig & Rice",
-                StallSubtitle = "Stall #01 • Rice Meals & Silog",
-                IsStallOpen = isStallOpen,
-                Items = new List<PreOrderItemInput>
-                {
-                    new() { MenuItemId = 101, Name = "Pork Sisig with Rice", Description = "Crispy pork sisig topped with egg and calamansi.", UnitPrice = 75.00m, IsAvailable = true, Quantity = 0 },
-                    new() { MenuItemId = 102, Name = "Chicken Sisig with Rice", Description = "Savory grilled chicken sisig with garlic rice.", UnitPrice = 70.00m, IsAvailable = true, Quantity = 0 },
-                    new() { MenuItemId = 103, Name = "Tofu Sisig (Vegetarian)", Description = "Fried tofu cubes in special soy-mayo glaze.", UnitPrice = 65.00m, IsAvailable = false, Quantity = 0 }
-                }
+                StallId = stall.Id,
+                StallName = stall.Name,
+                StallSubtitle = $"Stall #{stall.Id:00}",
+                IsStallOpen = stall.IsOpen,
+                Items = menuItems
             };
         }
 

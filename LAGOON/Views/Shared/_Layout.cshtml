@@ -1,4 +1,15 @@
-﻿<!DOCTYPE html>
+﻿@using Microsoft.AspNetCore.Identity
+@using LAGOON.Models
+@inject UserManager<ApplicationUser> UserManager
+@{
+    string? displayName = null;
+    if (User.Identity?.IsAuthenticated == true)
+    {
+        var currentUser = await UserManager.GetUserAsync(User);
+        displayName = currentUser?.FullName ?? User.Identity.Name;
+    }
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -12,7 +23,7 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/LAGOON.styles.css" asp-append-version="true" />
 </head>
-<body>
+<body class="d-flex flex-column min-vh-100">
     <header class="site-header">
         <nav class="navbar navbar-expand-lg navbar-dark site-navbar" aria-label="Main navigation">
             <div class="container">
@@ -30,13 +41,14 @@
                     <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                         <partial name="_NavigationLinks" />
                     </ul>
-<<<<<<< HEAD
 
                     <div class="navbar-nav site-account-nav">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <span class="nav-link site-user-greeting">Hi, @(User.Identity.Name ?? "User")</span>
-                            <a class="nav-link" asp-controller="Account" asp-action="Logout">Log out</a>
+                            <span class="nav-link site-user-greeting">Hi, @(displayName ?? "User")</span>
+                            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                <button type="submit" class="nav-link btn btn-link border-0">Log out</button>
+                            </form>
                         }
                         else
                         {
@@ -44,28 +56,23 @@
                             <a class="btn btn-light btn-sm site-nav-button" asp-controller="Account" asp-action="Register">Create account</a>
                         }
                     </div>
-=======
-                    <ul class="navbar-nav">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Register">Register</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="VendorApplication" asp-action="Apply">Apply as vendor</a>
-                        </li>
-                    </ul>
->>>>>>> 727e96f2d2418b60d1cca54329ebc244d851117c
                 </div>
             </div>
         </nav>
     </header>
-
-    <div class="site-main">
+    <div class="site-main flex-grow-1">
         <main role="main" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "" : "container py-4")">
+            @if (TempData["InfoMessage"] != null)
+            {
+                <div class="container pt-3">
+                    <div class="alert alert-info" role="alert">@TempData["InfoMessage"]</div>
+                </div>
+            }
             @RenderBody()
         </main>
     </div>
 
-    <footer class="site-footer">
+    <footer class="site-footer mt-auto position-static">
         <div class="container">
             <div class="site-footer-inner">
                 <div>

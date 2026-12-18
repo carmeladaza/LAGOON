@@ -18,15 +18,18 @@
 
 @if (isStudentStaff)
 {
-    <li class="nav-item">
-        <a class="nav-link" asp-controller="Stall" asp-action="Index">Food stalls</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link" asp-controller="Order" asp-action="Track">My orders</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link" asp-controller="Activity" asp-action="Create">Submit an activity</a>
-    </li>
+	<li class="nav-item">
+		<a class="nav-link" asp-controller="Customer" asp-action="Stalls">Food stalls</a>
+	</li>
+	<li class="nav-item">
+		<a class="nav-link" asp-controller="Customer" asp-action="Orders">My orders</a>
+	</li>
+	<li class="nav-item">
+		<a class="nav-link" asp-controller="Activity" asp-action="Index">Activities &amp; latags</a>
+	</li>
+	<li class="nav-item">
+		<a class="nav-link" asp-controller="Customer" asp-action="Map">Map</a>
+	</li>
 }
 
 @if (isVendor)
@@ -47,13 +50,13 @@
 
 @if (isAdmin)
 {
-    <li class="nav-item">
-        <a class="nav-link" asp-controller="Admin" asp-action="Dashboard">Admin dashboard</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link" asp-controller="Admin" asp-action="VendorApplications">Vendor applications</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link" asp-controller="Admin" asp-action="PostReview">Post review</a>
-    </li>
+	<li class="nav-item">
+		<a class="nav-link" asp-controller="Admin" asp-action="Dashboard">Admin dashboard</a>
+	</li>
+	<li class="nav-item">
+		<a class="nav-link" asp-controller="Admin" asp-action="VendorApplications">Vendor applications</a>
+	</li>
+	<li class="nav-item">
+		<a class="nav-link" asp-controller="Admin" asp-action="PostReview">Post review</a>
+	</li>
 }
