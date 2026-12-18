@@ -44,6 +44,7 @@ namespace LAGOON.Controllers
             model.ApprovedVendors = counts.FirstOrDefault(c => c.Status == VendorApplicationStatus.Approved)?.Count ?? 0;
             model.RejectedVendorApplications = counts.FirstOrDefault(c => c.Status == VendorApplicationStatus.Rejected)?.Count ?? 0;
             model.PendingPosts = _activityPostStore.GetPending().Count;
+            model.Announcements = await _context.Announcements.CountAsync(announcement => announcement.IsPublished);
 
             return View(model);
         }

@@ -1,0 +1,19 @@
+@model LAGOON.ViewModels.AnnouncementInputViewModel
+@{ ViewData["Title"] = "Create announcement"; }
+
+<div class="row justify-content-center"><div class="col-lg-7">
+    <h1>Create admin announcement</h1>
+    <p class="text-muted">This announcement will be published campus-wide immediately.</p>
+    <form asp-action="CreateAdmin" method="post" class="card card-body shadow-sm">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control mb-3" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+        <label asp-for="Content" class="form-label"></label>
+        <textarea asp-for="Content" class="form-control" rows="6"></textarea>
+        <span asp-validation-for="Content" class="text-danger"></span>
+        <button type="submit" class="btn btn-primary align-self-start mt-3">Publish announcement</button>
+    </form>
+</div></div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
