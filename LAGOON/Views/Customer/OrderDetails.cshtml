@@ -181,4 +181,28 @@
                             <th>Product</th>
                             <th class="text-end">Unit Price</th>
                             <th class="text-center">Qty</th>
-                            <th class=" text-
+                            <th class="text-end">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.OrderItems)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@item.ProductName</td>
+                                <td class="text-end">₱@item.UnitPrice.ToString("N2")</td>
+                                <td class="text-center">@item.Quantity</td>
+                                <td class="text-end fw-semibold">₱@((item.UnitPrice * item.Quantity).ToString("N2"))</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr>
+                            <th colspan="3" class="text-end">Total Amount</th>
+                            <th class="text-end fs-5 text-primary">₱@Model.TotalAmount.ToString("N2")</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
