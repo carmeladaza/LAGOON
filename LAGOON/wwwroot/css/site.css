@@ -661,6 +661,14 @@ textarea.form-control {
     color: var(--portal);
 }
 
+.site-brand-logo {
+    display: block;
+    width: auto;
+    height: 42px;
+    max-width: 160px;
+    object-fit: contain;
+}
+
 .lagoon-nav-link {
     position: relative;
     color: var(--slate) !important;
