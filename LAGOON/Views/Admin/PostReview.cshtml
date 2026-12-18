@@ -15,7 +15,7 @@ else
         <article class="card card-body shadow-sm mb-3">
             <div class="d-flex justify-content-between gap-3"><h2 class="h4">@post.Title</h2><span class="badge text-bg-warning align-self-start">Pending Approval</span></div>
             <dl class="row mb-3"><dt class="col-sm-3">Posted by</dt><dd class="col-sm-9">@post.PostedByName</dd><dt class="col-sm-3">Type</dt><dd class="col-sm-9">@post.PostType</dd><dt class="col-sm-3">Description</dt><dd class="col-sm-9">@post.Description</dd><dt class="col-sm-3">Date and time</dt><dd class="col-sm-9">@post.Date.ToString("MMMM d, yyyy") at @post.Time.ToString(@"hh\:mm")</dd><dt class="col-sm-3">Location</dt><dd class="col-sm-9">@post.Location</dd>@if (post.IsSalesRelated) { <dt class="col-sm-3">Item being sold</dt><dd class="col-sm-9">@post.ItemDescription</dd> }</dl>
-            <div class="d-flex gap-2"><form asp-action="ApprovePost" method="post"><input type="hidden" name="id" value="@post.Id" /><button class="btn btn-success" type="submit">Approve</button></form><form asp-action="RejectPost" method="post"><input type="hidden" name="id" value="@post.Id" /><button class="btn btn-outline-danger" type="submit">Reject</button></form></div>
+            <div class="d-flex gap-2"><form asp-action="ApprovePost" asp-route-id="@post.Id" method="post"><button class="btn btn-success" type="submit">Approve</button></form><form asp-action="RejectPost" asp-route-id="@post.Id" method="post"><button class="btn btn-outline-danger" type="submit">Reject</button></form></div>
         </article>
     }
 }
