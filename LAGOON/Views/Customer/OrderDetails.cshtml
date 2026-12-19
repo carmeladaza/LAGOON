@@ -1,0 +1,355 @@
+﻿@model LAGOON.Models.Order
+@{
+    ViewData["Title"] = $"Order {Model.ReferenceNumber}";
+    var phTime = Model.CreatedAt.AddHours(8);
+    var status = Model.Status ?? "Pending";
+    bool isCancelled = status.Equals("Cancelled", StringComparison.OrdinalIgnoreCase);
+    bool isRejected = status.Equals("Rejected", StringComparison.OrdinalIgnoreCase);
+    bool isTerminal = isCancelled || isRejected || status.Equals("Completed", StringComparison.OrdinalIgnoreCase);
+    bool canCancel = status.Equals("Pending", StringComparison.OrdinalIgnoreCase);
+
+    int currentStep = status.ToLowerInvariant() switch
+    {
+        "pending" => 1,
+        "preparing" => 2,
+        "ready" => 3,
+        "completed" => 4,
+        _ => 1
+    };
+
+    var steps = new[]
+    {
+        (Step: 1, Title: "Pending", Subtitle: "Pre-order submitted & awaiting stall confirmation"),
+        (Step: 2, Title: "Preparing", Subtitle: "Stall is preparing your food items"),
+        (Step: 3, Title: "Ready for Pickup", Subtitle: "Ready at the stall counter for cash payment & pickup"),
+        (Step: 4, Title: "Completed", Subtitle: "Order picked up and paid")
+    };
+}
+
+<div class="container py-4" style="max-width: 860px;">
+    <div class="mb-3">
+        <a asp-controller="Customer" asp-action="Orders" class="text-decoration-none text-muted small">
+            &larr; Back to My Orders
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] is string successMsg)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @successMsg
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] is string errorMsg)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @errorMsg
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- HEADER CARD -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+                <div>
+                    <span class="text-muted small text-uppercase fw-semibold">Order Reference Number</span>
+                    <h3 class="fw-bold font-monospace mb-1">@Model.ReferenceNumber</h3>
+                    <p class="text-muted mb-0">
+                        Submitted on <strong>@phTime.ToString("MMMM dd, yyyy 'at' hh:mm tt")</strong> (PHT)
+                    </p>
+                </div>
+                <div class="text-md-end">
+                    <span class="text-muted small d-block mb-1">Current Status</span>
+                    @if (isCancelled)
+                    {
+                        <span id="order-status-badge" class="badge bg-danger fs-6 px-3 py-2">Cancelled</span>
+                    }
+                    else if (isRejected)
+                    {
+                        <span id="order-status-badge" class="badge bg-danger fs-6 px-3 py-2">Rejected</span>
+                    }
+                    else if (currentStep == 3)
+                    {
+                        <span id="order-status-badge" class="badge bg-success fs-6 px-3 py-2">Ready for Pickup</span>
+                    }
+                    else if (currentStep == 4)
+                    {
+                        <span id="order-status-badge" class="badge bg-secondary fs-6 px-3 py-2">Completed</span>
+                    }
+                    else if (currentStep == 2)
+                    {
+                        <span id="order-status-badge" class="badge bg-info text-dark fs-6 px-3 py-2">Preparing</span>
+                    }
+                    else
+                    {
+                        <span id="order-status-badge" class="badge bg-warning text-dark fs-6 px-3 py-2">Pending</span>
+                    }
+                    <div id="polling-indicator" class="text-muted small mt-1">
+                        @(isTerminal ? "Final status reached." : "Auto-refreshing every 10s...")
+                    </div>
+
+                    <form id="cancel-order-form" asp-controller="Customer" asp-action="CancelOrder" method="post" class="mt-2"
+                          onsubmit="return confirm('Are you sure you want to cancel this pre-order?');">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="referenceNumber" value="@Model.ReferenceNumber" />
+                        <button id="cancel-order-btn" type="submit"
+                                class="btn btn-outline-danger btn-sm"
+                            @(canCancel ? "" : "disabled")>
+                            Cancel Order
+                        </button>
+                    </form>
+                    <div id="cancel-restriction-note" class="text-muted small mt-1 @(canCancel ? "d-none" : "")">
+                        Orders can only be cancelled while status is Pending.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TRACKING STEPPER -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-3">Pickup Readiness Tracker</h5>
+
+            <div id="polling-error-alert" class="alert alert-warning py-2 small d-none mb-3" role="alert">
+                Unable to refresh order status right now. Retrying automatically...
+            </div>
+
+            <div id="terminal-status-alert" class="alert alert-danger @(isCancelled || isRejected ? "" : "d-none") mb-0">
+                @if (isRejected)
+                {
+                    <strong>This pre-order was rejected by the stall.</strong>
+                    <span> Please place a new pre-order or choose another stall.</span>
+                }
+                else
+                {
+                    <strong>This pre-order was cancelled.</strong>
+                    <span> Please place a new pre-order if you still wish to purchase from this stall.</span>
+                }
+            </div>
+
+            <div id="tracking-stepper" class="row g-3 @(isCancelled || isRejected ? "d-none" : "")">
+                @foreach (var s in steps)
+                {
+                    bool isDone = currentStep >= s.Step;
+                    bool isCurrent = currentStep == s.Step;
+                    <div class="col-md-3" data-step="@s.Step">
+                        <div class="step-card p-3 rounded border h-100 @(isCurrent ? "border-primary bg-primary bg-opacity-10" : isDone ? "border-success bg-light" : "border-light bg-light opacity-50")">
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                <span class="step-badge badge rounded-pill @(isDone ? "bg-success" : "bg-secondary")">
+                                    @(isDone ? "✓" : s.Step.ToString())
+                                </span>
+                                <span class="fw-bold small">@s.Title</span>
+                            </div>
+                            <p class="text-muted small mb-0">@s.Subtitle</p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- STALL & TRANSACTION DETAILS -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h5 class="fw-bold mb-3">Transaction &amp; Stall Details</h5>
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6">
+                    <div class="text-muted small">Stall</div>
+                    <div class="fw-semibold fs-5">@Model.StallName</div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="text-muted small">Payment Method</div>
+                    <div class="fw-semibold">@Model.PaymentMethod</div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="text-muted small">Customer</div>
+                    <div class="fw-semibold">@Model.CustomerName</div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="text-muted small">Total Items</div>
+                    <div class="fw-semibold">@Model.OrderItems.Sum(i => i.Quantity) item(s)</div>
+                </div>
+            </div>
+
+            <h6 class="fw-bold text-uppercase text-muted small mb-2">Ordered Products</h6>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Product</th>
+                            <th class="text-end">Unit Price</th>
+                            <th class="text-center">Qty</th>
+                            <th class="text-end">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.OrderItems)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@item.ProductName</td>
+                                <td class="text-end">₱@item.UnitPrice.ToString("N2")</td>
+                                <td class="text-center">@item.Quantity</td>
+                                <td class="text-end fw-semibold">₱@((item.UnitPrice * item.Quantity).ToString("N2"))</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr>
+                            <th colspan="3" class="text-end">Total Amount</th>
+                            <th class="text-end fs-5 text-primary">₱@Model.TotalAmount.ToString("N2")</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const POLL_INTERVAL_MS = 10000;
+            const referenceNumber = @Json.Serialize(Model.ReferenceNumber);
+            const statusUrl = `@Url.Action("OrderStatus", "Customer")?referenceNumber=${encodeURIComponent(referenceNumber)}`;
+            const isInitiallyTerminal = @Json.Serialize(isTerminal);
+
+            let currentStatus = @Json.Serialize(status);
+            let pollTimer = null;
+
+            const badgeEl = document.getElementById("order-status-badge");
+            const indicatorEl = document.getElementById("polling-indicator");
+            const errorAlertEl = document.getElementById("polling-error-alert");
+            const terminalAlertEl = document.getElementById("terminal-status-alert");
+            const stepperEl = document.getElementById("tracking-stepper");
+            const cancelBtnEl = document.getElementById("cancel-order-btn");
+            const cancelNoteEl = document.getElementById("cancel-restriction-note");
+
+            function stopPolling(message) {
+                if (pollTimer !== null) {
+                    clearInterval(pollTimer);
+                    pollTimer = null;
+                }
+                if (indicatorEl && message) {
+                    indicatorEl.textContent = message;
+                }
+            }
+
+            function getStepNumber(statusText) {
+                switch ((statusText || "").toLowerCase()) {
+                    case "pending": return 1;
+                    case "preparing": return 2;
+                    case "ready": return 3;
+                    case "completed": return 4;
+                    default: return 1;
+                }
+            }
+
+            function updateBadge(statusText) {
+                if (!badgeEl) return;
+                const lower = (statusText || "").toLowerCase();
+                badgeEl.textContent = lower === "ready" ? "Ready for Pickup" : statusText;
+                badgeEl.className = "badge fs-6 px-3 py-2 ";
+
+                if (lower === "cancelled" || lower === "rejected") {
+                    badgeEl.className += "bg-danger";
+                } else if (lower === "ready") {
+                    badgeEl.className += "bg-success";
+                } else if (lower === "completed") {
+                    badgeEl.className += "bg-secondary";
+                } else if (lower === "preparing") {
+                    badgeEl.className += "bg-info text-dark";
+                } else {
+                    badgeEl.className += "bg-warning text-dark";
+                }
+            }
+
+            function updateCancelState(statusText) {
+                const canCancel = (statusText || "").toLowerCase() === "pending";
+                if (cancelBtnEl) cancelBtnEl.disabled = !canCancel;
+                if (cancelNoteEl) cancelNoteEl.classList.toggle("d-none", canCancel);
+            }
+
+            function updateUI(newStatus, isTerminal) {
+                const lower = (newStatus || "").toLowerCase();
+                updateBadge(newStatus);
+                updateCancelState(newStatus);
+
+                if (lower === "cancelled" || lower === "rejected") {
+                    if (stepperEl) stepperEl.classList.add("d-none");
+                    if (terminalAlertEl) {
+                        terminalAlertEl.classList.remove("d-none");
+                        terminalAlertEl.innerHTML = lower === "rejected"
+                            ? "<strong>This pre-order was rejected by the stall.</strong> Please place a new pre-order or choose another stall."
+                            : "<strong>This pre-order was cancelled.</strong> Please place a new pre-order if you still wish to purchase from this stall.";
+                    }
+                } else {
+                    if (terminalAlertEl) terminalAlertEl.classList.add("d-none");
+                    if (stepperEl) {
+                        stepperEl.classList.remove("d-none");
+                        const stepNum = getStepNumber(newStatus);
+                        stepperEl.querySelectorAll("[data-step]").forEach(col => {
+                            const s = parseInt(col.getAttribute("data-step"), 10);
+                            const isDone = stepNum >= s;
+                            const isCurrent = stepNum === s;
+                            const card = col.querySelector(".step-card");
+                            const pill = col.querySelector(".step-badge");
+
+                            if (card) {
+                                card.className = "step-card p-3 rounded border h-100 " +
+                                    (isCurrent ? "border-primary bg-primary bg-opacity-10" : isDone ? "border-success bg-light" : "border-light bg-light opacity-50");
+                            }
+                            if (pill) {
+                                pill.className = "step-badge badge rounded-pill " + (isDone ? "bg-success" : "bg-secondary");
+                                pill.textContent = isDone ? "✓" : String(s);
+                            }
+                        });
+                    }
+                }
+
+                if (isTerminal) {
+                    stopPolling("Final status reached.");
+                }
+            }
+
+            async function pollOrderStatus() {
+                try {
+                    const response = await fetch(statusUrl, {
+                        method: "GET",
+                        headers: { "Accept": "application/json" },
+                        cache: "no-store"
+                    });
+
+                    if (response.status === 401 || response.status === 403 || response.status === 404) {
+                        stopPolling("Auto-refresh stopped.");
+                        return;
+                    }
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    const data = await response.json();
+                    if (errorAlertEl) errorAlertEl.classList.add("d-none");
+
+                    if (data.status && data.status !== currentStatus) {
+                        currentStatus = data.status;
+                        updateUI(data.status, Boolean(data.isTerminal));
+                    } else if (data.isTerminal) {
+                        stopPolling("Final status reached.");
+                    } else if (indicatorEl) {
+                        indicatorEl.textContent = `Live • Last checked ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
+                    }
+                } catch {
+                    if (errorAlertEl) errorAlertEl.classList.remove("d-none");
+                    if (indicatorEl) indicatorEl.textContent = "Connection issue • Retrying...";
+                }
+            }
+
+            if (!isInitiallyTerminal) {
+                pollTimer = setInterval(pollOrderStatus, POLL_INTERVAL_MS);
+            }
+        })();
+    </script>
+}

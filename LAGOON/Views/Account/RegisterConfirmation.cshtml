@@ -1,0 +1,13 @@
+@{
+    ViewData["Title"] = "Registration successful";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="alert alert-success" role="status">
+            <h1 class="h4 alert-heading">Registration successful</h1>
+            <p class="mb-0">@ViewData["SuccessMessage"]</p>
+        </div>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary">Back to home</a>
+    </div>
+</div>

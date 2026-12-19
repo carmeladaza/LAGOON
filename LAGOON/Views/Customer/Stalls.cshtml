@@ -1,0 +1,118 @@
+﻿@model List<LAGOON.Models.Stall>
+@{
+    ViewData["Title"] = "Browse Food Stalls";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <span class="portal-eyebrow">Campus Dining</span>
+        <h1 class="portal-title mt-3 mb-1">Food <em>Stalls</em></h1>
+        <p class="text-muted mb-0">Explore active PUP Lagoon food stalls and pre-order meals for quick pickup.</p>
+    </div>
+    <a asp-controller="Home" asp-action="Index" class="lagoon-btn-outline">&larr; Back to Home</a>
+</div>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="portal-card p-5 text-center">
+        <span class="portal-icon-box portal-icon-mint mx-auto mb-3">&#127978;</span>
+        <h2 class="h5 fw-bold mb-1">No stalls found</h2>
+        <p class="text-muted small mb-0">No stalls are registered in the database yet.</p>
+    </div>
+}
+else
+{
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 rounded-4 border p-3 mb-3" style="background: var(--sage); border-color: var(--line) !important;">
+        <div class="flex-grow-1" style="max-width: 24rem;">
+            <label for="stall-search" class="visually-hidden">Search stalls</label>
+            <input id="stall-search" type="search" class="form-control rounded-pill bg-white" placeholder="Search by stall name or number..." />
+        </div>
+        <div class="d-flex flex-wrap gap-2" role="group" aria-label="Filter stalls by status">
+            <button type="button" class="lagoon-btn-primary stall-filter" data-filter="all">All Stalls</button>
+            <button type="button" class="lagoon-btn-outline stall-filter" data-filter="open">Open Now</button>
+            <button type="button" class="lagoon-btn-outline stall-filter" data-filter="closed">Closed</button>
+        </div>
+    </div>
+
+    <p class="small fw-bold text-muted mb-3" id="stall-count">@Model.Count @(Model.Count == 1 ? "stall" : "stalls") found</p>
+
+    <div class="row g-4" id="stall-grid">
+        @foreach (var stall in Model)
+        {
+            <div class="col-sm-6 col-lg-4 stall-card-item"
+                 data-status="@(stall.IsOpen ? "open" : "closed")"
+                 data-search="@($"{stall.Name} stall #{stall.Id:00}".ToLowerInvariant())">
+                <article class="portal-card h-100 d-flex flex-column p-4">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                        <span class="portal-icon-box @(stall.IsOpen ? "portal-icon-mint" : "portal-icon-sand")">&#127978;</span>
+                        <span class="portal-badge @(stall.IsOpen ? "portal-badge-green" : "portal-badge-neutral")">
+                            @(stall.IsOpen ? "Open" : "Closed")
+                        </span>
+                    </div>
+
+                    <div class="small fw-bold text-muted mb-1">Stall #@stall.Id.ToString("00")</div>
+                    <h2 class="h4 fw-bold mb-3">@stall.Name</h2>
+
+                    <div class="mt-auto pt-3 border-top" style="border-color: var(--line) !important;">
+                        @if (stall.IsOpen)
+                        {
+                            <a asp-action="Menu" asp-route-id="@stall.Id" class="lagoon-btn-primary w-100">
+                                View Menu &rarr;
+                            </a>
+                        }
+                        else
+                        {
+                            <a asp-action="Menu" asp-route-id="@stall.Id" class="lagoon-btn-outline w-100 text-muted">
+                                View Menu (Closed)
+                            </a>
+                        }
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+}
+
+@section Scripts {
+    <script>
+        (function () {
+            const searchInput = document.getElementById('stall-search');
+            const buttons = document.querySelectorAll('.stall-filter');
+            const items = document.querySelectorAll('.stall-card-item');
+            const countEl = document.getElementById('stall-count');
+            if (!items.length) return;
+
+            let activeFilter = 'all';
+
+            function applyFilters() {
+                const query = (searchInput?.value || '').trim().toLowerCase();
+                let visible = 0;
+
+                items.forEach(item => {
+                    const matchStatus = activeFilter === 'all' || item.dataset.status === activeFilter;
+                    const matchQuery = !query || item.dataset.search.includes(query);
+                    const show = matchStatus && matchQuery;
+                    item.classList.toggle('d-none', !show);
+                    if (show) visible++;
+                });
+
+                if (countEl) {
+                    countEl.textContent = `${visible} ${visible === 1 ? 'stall' : 'stalls'} found`;
+                }
+            }
+
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    activeFilter = btn.dataset.filter;
+                    buttons.forEach(b => {
+                        b.classList.toggle('lagoon-btn-primary', b === btn);
+                        b.classList.toggle('lagoon-btn-outline', b !== btn);
+                    });
+                    applyFilters();
+                });
+            });
+
+            searchInput?.addEventListener('input', applyFilters);
+        })();
+    </script>
+}

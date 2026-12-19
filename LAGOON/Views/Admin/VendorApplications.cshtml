@@ -1,0 +1,84 @@
+@using LAGOON.ViewModels
+@model List<VendorApplication>
+@{
+    ViewData["Title"] = "Vendor Applications";
+    var currentStatus = (VendorApplicationStatus)ViewData["Status"]!;
+    var statuses = new[] { VendorApplicationStatus.PendingApproval, VendorApplicationStatus.Approved, VendorApplicationStatus.Rejected };
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="small fw-bold text-decoration-none" style="color: var(--portal);">&larr; Back to dashboard</a>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <span class="portal-eyebrow">Admin Console</span>
+        <h1 class="portal-title mt-3 mb-1">Vendor <em>Applications</em></h1>
+        <p class="text-muted mb-0">Review, approve, or reject requests from food stall owners.</p>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success" role="alert">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger" role="alert">@TempData["ErrorMessage"]</div>
+}
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    @foreach (var status in statuses)
+    {
+        <a asp-action="VendorApplications" asp-route-status="@status"
+           class="@(status == currentStatus ? "lagoon-btn-primary" : "lagoon-btn-outline")">
+            @status.ToLabel()
+        </a>
+    }
+</div>
+
+<div class="portal-card overflow-hidden">
+    @if (Model.Count == 0)
+    {
+        <div class="p-5 text-center text-muted">
+            No @currentStatus.ToLabel().ToLower() applications.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Submitted</th>
+                        <th>Applicant</th>
+                        <th>Stall</th>
+                        <th>Stall No.</th>
+                        <th>Category</th>
+                        <th class="pe-4 text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var application in Model)
+                    {
+                        <tr>
+                            <td class="ps-4 text-muted small">@application.SubmittedAt.AddHours(8).ToString("MMM d, yyyy h:mm tt")</td>
+                            <td>
+                                <div class="fw-bold">@application.User?.FullName</div>
+                                <div class="small text-muted">@application.User?.Email</div>
+                            </td>
+                            <td class="fw-semibold">@application.StallName</td>
+                            <td><span class="portal-badge portal-badge-neutral">#@application.StallNumber</span></td>
+                            <td>@application.Category</td>
+                            <td class="pe-4 text-end">
+                                <a asp-action="VendorApplicationDetails" asp-route-id="@application.Id" class="lagoon-btn-outline py-1 px-3">
+                                    @(currentStatus == VendorApplicationStatus.PendingApproval ? "Review" : "View")
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

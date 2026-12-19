@@ -1,47 +1,95 @@
-﻿<!DOCTYPE html>
+﻿@using Microsoft.AspNetCore.Identity
+@using LAGOON.Models
+@inject UserManager<ApplicationUser> UserManager
+@{
+    string? displayName = null;
+    if (User.Identity?.IsAuthenticated == true)
+    {
+        var currentUser = await UserManager.GetUserAsync(User);
+        displayName = currentUser?.FullName ?? User.Identity.Name;
+    }
+    var isHome = ViewContext.RouteData.Values["controller"]?.ToString() == "Home"
+                 && ViewContext.RouteData.Values["action"]?.ToString() == "Index";
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - LAGOON</title>
+    <title>@(ViewData["Title"] is null ? "LAGOON" : $"{ViewData["Title"]} - LAGOON")</title>
     <script type="importmap"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700;800&amp;family=Playfair+Display:ital,wght@1,600;1,700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/LAGOON.styles.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">LAGOON</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+<body class="d-flex flex-column min-vh-100 lagoon-body">
+    <header class="site-header">
+        <nav class="navbar navbar-expand-lg site-navbar" aria-label="Main navigation">
+            <div class="container">
+                <a class="navbar-brand site-brand" asp-area="" asp-controller="Home" asp-action="Index" aria-label="LAGOON home">
+                    <img class="site-brand-logo" src="~/images/lagoon-logo.webp" alt="LAGOON" />
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-navigation"
+                        aria-controls="main-navigation" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
+
+                <div class="collapse navbar-collapse" id="main-navigation">
+                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
+                        <partial name="_NavigationLinks" />
                     </ul>
+
+                    <div class="navbar-nav site-account-nav align-items-lg-center gap-2">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <span class="site-user-greeting">
+                                Hi, @(displayName ?? "User")
+                            </span>
+                            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline m-0">
+                                <button type="submit" class="btn btn-sm lagoon-btn-outline">Log out</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="nav-link lagoon-nav-link" asp-controller="Account" asp-action="Login">Log in</a>
+                            <a class="btn btn-sm lagoon-btn-primary" asp-controller="Account" asp-action="Register">Create account</a>
+                        }
+                    </div>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+
+    <div class="site-main flex-grow-1">
+        <main role="main" class="@(isHome ? "" : "container py-4 py-lg-5")">
+            @if (TempData["InfoMessage"] != null)
+            {
+                <div class="@(isHome ? "container pt-3" : "mb-3")">
+                    <div class="alert alert-info" role="alert">@TempData["InfoMessage"]</div>
+                </div>
+            }
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
+    <footer class="site-footer mt-auto position-static">
         <div class="container">
-            &copy; 2026 - LAGOON - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <div class="site-footer-inner">
+                <div>
+                    <span class="site-footer-brand">LAGOON.</span>
+                    <span class="site-footer-copy">&copy; @DateTime.UtcNow.Year PUP Main Campus Lagoon. Ordering and activities.</span>
+                </div>
+                <div class="site-footer-links">
+                    <a asp-controller="Home" asp-action="Privacy">Privacy</a>
+                </div>
+            </div>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

@@ -1,0 +1,100 @@
+@{
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var isStudentStaff = User.IsInRole("Student/Staff") || User.IsInRole("Customer");
+    var isVendor = User.IsInRole("Vendor");
+    var isAdmin = User.IsInRole("System Admin") || User.IsInRole("Admin");
+
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    bool IsActive(string controller, string? action = null) =>
+        string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) &&
+        (action == null || string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase));
+}
+
+@if (!isVendor)
+{
+    <li class="nav-item">
+        <a class="nav-link lagoon-nav-link @(IsActive("Home", "Index") ? "active" : "")"
+           asp-controller="Home" asp-action="Index">Home</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link lagoon-nav-link @(IsActive("Announcement", "Index") ? "active" : "")"
+           asp-controller="Announcement" asp-action="Index">Announcements</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link lagoon-nav-link @(IsActive("Customer", "Stalls") || IsActive("Customer", "Menu") ? "active" : "")"
+           asp-controller="Customer" asp-action="Stalls">Food Stalls</a>
+    </li>
+}
+else
+{
+    <li class="nav-item">
+        <a class="nav-link lagoon-nav-link @(IsActive("Announcement", "Index") ? "active" : "")"
+           asp-controller="Announcement" asp-action="Index">Announcements</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link lagoon-nav-link @(IsActive("Activity") ? "active" : "")"
+           asp-controller="Activity" asp-action="Approved">Activities &amp; Latags</a>
+    </li>
+}
+
+@if (!isAuthenticated)
+{
+    <li class="nav-item">
+        <a class="nav-link lagoon-nav-link @(IsActive("Activity") ? "active" : "")"
+           asp-controller="Activity" asp-action="Approved">Activities &amp; Latags</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link lagoon-nav-link @(IsActive("VendorApplication") ? "active" : "")"
+           asp-controller="VendorApplication" asp-action="Apply">Become a Vendor</a>
+    </li>
+}
+
+@if (isStudentStaff)
+{
+    <li class="nav-item">
+        <a class="nav-link lagoon-nav-link @(IsActive("Customer", "Orders") || IsActive("Customer", "OrderDetails") ? "active" : "")"
+           asp-controller="Customer" asp-action="Orders">My Orders</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link lagoon-nav-link @(IsActive("Activity") ? "active" : "")"
+           asp-controller="Activity" asp-action="Approved">Activities &amp; Latags</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link lagoon-nav-link @(IsActive("Customer", "Map") ? "active" : "")"
+           asp-controller="Customer" asp-action="Map">Map</a>
+    </li>
+}
+
+@if (isVendor)
+{
+    <li class="nav-item">
+        <a class="nav-link lagoon-nav-link @(IsActive("Vendor", "Index") ? "active" : "")"
+           asp-controller="Vendor" asp-action="Index">Vendor Dashboard</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link lagoon-nav-link @(IsActive("Announcement", "CreateVendor") ? "active" : "")"
+           asp-controller="Announcement" asp-action="CreateVendor">Post Announcement</a>
+    </li>
+}
+
+@if (isAdmin)
+{
+    <li class="nav-item">
+        <a class="nav-link lagoon-nav-link @(IsActive("Admin", "Index") ? "active" : "")"
+           asp-controller="Admin" asp-action="Index">Admin Dashboard</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link lagoon-nav-link @(IsActive("Admin", "VendorApplications") ? "active" : "")"
+           asp-controller="Admin" asp-action="VendorApplications">Vendor Applications</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link lagoon-nav-link @(IsActive("Admin", "PostReview") ? "active" : "")"
+           asp-controller="Admin" asp-action="PostReview">Post Review</a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link lagoon-nav-link @(IsActive("Announcement", "Admin") ? "active" : "")"
+           asp-controller="Announcement" asp-action="Admin">Announcements</a>
+    </li>
+}

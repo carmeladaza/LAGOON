@@ -1,0 +1,119 @@
+@using LAGOON.ViewModels
+@model VendorApplicationReviewViewModel
+@{
+    ViewData["Title"] = "Review Vendor Application";
+    bool isPending = Model.Status == VendorApplicationStatus.PendingApproval;
+}
+
+<div class="admin-page-heading mb-4">
+    <a asp-action="VendorApplications" asp-route-status="@Model.Status" class="admin-back-link">&larr; Back to applications</a>
+    <span class="portal-eyebrow mt-3">Admin Console</span>
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mt-3">
+        <div>
+            <h1 class="mb-1">@Model.StallName</h1>
+            <p class="text-muted mb-0">Stall @Model.StallNumber &bull; @Model.Category</p>
+        </div>
+        <span class="portal-badge @(Model.Status == VendorApplicationStatus.Approved ? "portal-badge-green" : Model.Status == VendorApplicationStatus.Rejected ? "portal-badge-rose" : "portal-badge-sand")">
+            @Model.Status.ToLabel()
+        </span>
+    </div>
+</div>
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger" role="alert">@TempData["ErrorMessage"]</div>
+}
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="alert alert-danger" role="alert">
+        <div asp-validation-summary="ModelOnly" class="mb-0"></div>
+    </div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="portal-card admin-form-card h-100">
+            <h2 class="h6 text-uppercase text-muted mb-3">Applicant</h2>
+            <dl class="admin-detail-list">
+                <div><dt>Full name</dt><dd>@Model.ApplicantName</dd></div>
+                <div><dt>Email</dt><dd>@Model.Email</dd></div>
+                <div><dt>Submitted</dt><dd>@Model.SubmittedAt.AddHours(8).ToString("MMM d, yyyy h:mm tt")</dd></div>
+            </dl>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="portal-card admin-form-card h-100">
+            <h2 class="h6 text-uppercase text-muted mb-3">Stall</h2>
+            <dl class="admin-detail-list">
+                <div><dt>Stall name</dt><dd>@Model.StallName</dd></div>
+                <div><dt>Stall number</dt><dd>@Model.StallNumber</dd></div>
+                <div><dt>Category</dt><dd>@Model.Category</dd></div>
+                <div><dt>Description</dt><dd>@Model.Description</dd></div>
+            </dl>
+        </div>
+    </div>
+</div>
+
+@if (isPending)
+{
+    @if (Model.EligibilityProblems.Count > 0)
+    {
+        <div class="alert alert-warning" role="alert">
+            <strong>This application cannot be approved yet:</strong>
+            <ul class="mb-0">
+                @foreach (var problem in Model.EligibilityProblems)
+                {
+                    <li>@problem</li>
+                }
+            </ul>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-success" role="alert">
+            All required information is complete and the stall number is not taken by an approved vendor.
+            Manually verify the applicant before approving.
+        </div>
+    }
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <div class="portal-card admin-form-card h-100">
+                <h2 class="h5 fw-bold mb-3">Approve</h2>
+                <form asp-action="Approve" asp-route-id="@Model.Id" method="post">
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="eligibilityConfirmed" name="eligibilityConfirmed" value="true" />
+                        <label class="form-check-label" for="eligibilityConfirmed">
+                            I manually verified that this applicant is a permanent PUP Lagoon food stall owner.
+                        </label>
+                    </div>
+                    <label for="reviewNotes" class="form-label fw-bold">Notes (optional)</label>
+                    <textarea id="reviewNotes" name="reviewNotes" class="form-control admin-form-control mb-3" rows="3" maxlength="500">@Model.ApprovalNotes</textarea>
+                    <button type="submit" class="lagoon-btn-primary" disabled="@(Model.EligibilityProblems.Count > 0)">Approve application</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="portal-card admin-form-card h-100">
+                <h2 class="h5 fw-bold mb-3">Reject</h2>
+                <form asp-action="Reject" asp-route-id="@Model.Id" method="post">
+                    <label for="rejectionReason" class="form-label fw-bold">Reason</label>
+                    <textarea id="rejectionReason" name="rejectionReason" class="form-control admin-form-control mb-3" rows="3" maxlength="500" required>@Model.RejectionReason</textarea>
+                    <button type="submit" class="lagoon-btn-outline admin-reject-button" onclick="return confirm('Reject this vendor application?');">Reject application</button>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="portal-card admin-form-card">
+        <h2 class="h5 fw-bold mb-3">Review result</h2>
+        <dl class="admin-detail-list">
+            <div><dt>Status</dt><dd>@Model.Status.ToLabel()</dd></div>
+            <div><dt>Reviewed</dt><dd>@(Model.ReviewedAt?.AddHours(8).ToString("MMM d, yyyy h:mm tt") ?? "-")</dd></div>
+            <div><dt>Notes</dt><dd>@(string.IsNullOrEmpty(Model.ExistingReviewNotes) ? "-" : Model.ExistingReviewNotes)</dd></div>
+        </dl>
+    </div>
+}
