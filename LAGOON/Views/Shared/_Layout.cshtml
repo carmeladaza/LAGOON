@@ -8,6 +8,8 @@
         var currentUser = await UserManager.GetUserAsync(User);
         displayName = currentUser?.FullName ?? User.Identity.Name;
     }
+    var isHome = ViewContext.RouteData.Values["controller"]?.ToString() == "Home"
+                 && ViewContext.RouteData.Values["action"]?.ToString() == "Index";
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -18,18 +20,17 @@
     <script type="importmap"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Fraunces:opsz,wght@9..144,700;9..144,800&amp;display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700;800&amp;family=Playfair+Display:ital,wght@1,600;1,700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/LAGOON.styles.css" asp-append-version="true" />
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100 lagoon-body">
     <header class="site-header">
-        <nav class="navbar navbar-expand-lg navbar-dark site-navbar" aria-label="Main navigation">
+        <nav class="navbar navbar-expand-lg site-navbar" aria-label="Main navigation">
             <div class="container">
                 <a class="navbar-brand site-brand" asp-area="" asp-controller="Home" asp-action="Index" aria-label="LAGOON home">
-                    <span class="site-brand-mark" aria-hidden="true">L</span>
-                    <span>LAGOON</span>
+                    <img class="site-brand-logo" src="~/images/lagoon-logo.webp" alt="LAGOON" />
                 </a>
 
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-navigation"
@@ -38,33 +39,36 @@
                 </button>
 
                 <div class="collapse navbar-collapse" id="main-navigation">
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-1">
                         <partial name="_NavigationLinks" />
                     </ul>
 
-                    <div class="navbar-nav site-account-nav">
+                    <div class="navbar-nav site-account-nav align-items-lg-center gap-2">
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <span class="nav-link site-user-greeting">Hi, @(displayName ?? "User")</span>
-                            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                                <button type="submit" class="nav-link btn btn-link border-0">Log out</button>
+                            <span class="site-user-greeting">
+                                Hi, @(displayName ?? "User")
+                            </span>
+                            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="d-inline m-0">
+                                <button type="submit" class="btn btn-sm lagoon-btn-outline">Log out</button>
                             </form>
                         }
                         else
                         {
-                            <a class="nav-link" asp-controller="Account" asp-action="Login">Log in</a>
-                            <a class="btn btn-light btn-sm site-nav-button" asp-controller="Account" asp-action="Register">Create account</a>
+                            <a class="nav-link lagoon-nav-link" asp-controller="Account" asp-action="Login">Log in</a>
+                            <a class="btn btn-sm lagoon-btn-primary" asp-controller="Account" asp-action="Register">Create account</a>
                         }
                     </div>
                 </div>
             </div>
         </nav>
     </header>
+
     <div class="site-main flex-grow-1">
-        <main role="main" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "" : "container py-4")">
+        <main role="main" class="@(isHome ? "" : "container py-4 py-lg-5")">
             @if (TempData["InfoMessage"] != null)
             {
-                <div class="container pt-3">
+                <div class="@(isHome ? "container pt-3" : "mb-3")">
                     <div class="alert alert-info" role="alert">@TempData["InfoMessage"]</div>
                 </div>
             }
@@ -76,16 +80,16 @@
         <div class="container">
             <div class="site-footer-inner">
                 <div>
-                    <span class="site-footer-brand">LAGOON</span>
-                    <span class="site-footer-copy">&copy; @DateTime.UtcNow.Year. PUP Lagoon ordering and activities.</span>
+                    <span class="site-footer-brand">LAGOON.</span>
+                    <span class="site-footer-copy">&copy; @DateTime.UtcNow.Year PUP Main Campus Lagoon. Ordering and activities.</span>
                 </div>
                 <div class="site-footer-links">
                     <a asp-controller="Home" asp-action="Privacy">Privacy</a>
-                    <a asp-controller="Home" asp-action="Accessibility">Accessibility</a>
                 </div>
             </div>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

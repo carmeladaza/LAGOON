@@ -4,42 +4,106 @@
     ViewData["Title"] = "Register";
 }
 
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
-        <h1 class="h3 mb-1">Create your account</h1>
-        <p class="text-muted mb-4">For PUP students and staff. Use your PUP webmail address.</p>
+<div class="row g-4 align-items-stretch justify-content-center py-2">
+    <div class="col-lg-6">
+        <div class="portal-card p-4 p-sm-5 h-100">
+            <span class="portal-eyebrow">Create account</span>
+            <h1 class="portal-title mt-3 mb-2">Join the <em>Lagoon community.</em></h1>
+            <p class="text-muted mb-3">Pre-order meals and stay updated on campus activities.</p>
 
-        <form asp-controller="Account" asp-action="Register" method="post" novalidate>
-            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
-
-            <div class="mb-3">
-                <label asp-for="FullName" class="form-label"></label>
-                <input asp-for="FullName" class="form-control" autocomplete="name" placeholder="Juan Dela Cruz" />
-                <span asp-validation-for="FullName" class="text-danger small"></span>
+            <div class="rounded-3 px-3 py-2 mb-4 small fw-semibold" style="background: var(--pillsage); color: var(--portal);">
+                PUP Webmail required for Student/Staff accounts.
             </div>
 
-            <div class="mb-3">
-                <label asp-for="Email" class="form-label"></label>
-                <input asp-for="Email" class="form-control" autocomplete="email" placeholder="@("juandelacruz@" + AppConstants.PupEmailDomain)" />
-                <div class="form-text">Must end with @("@" + AppConstants.PupEmailDomain)</div>
-                <span asp-validation-for="Email" class="text-danger small"></span>
+            <form asp-controller="Account" asp-action="Register" method="post" novalidate>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <div class="mb-3">
+                    <label asp-for="FullName" class="form-label fw-bold small"></label>
+                    <input asp-for="FullName" class="form-control bg-light-subtle" autocomplete="name" placeholder="Juan Dela Cruz" />
+                    <span asp-validation-for="FullName" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Email" class="form-label fw-bold small"></label>
+                    <input asp-for="Email" class="form-control bg-light-subtle" autocomplete="email" placeholder="@("juandelacruz@" + AppConstants.PupEmailDomain)" />
+                    <div class="form-text">Must end with @("@" + AppConstants.PupEmailDomain)</div>
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Password" class="form-label fw-bold small"></label>
+                    <input asp-for="Password" class="form-control bg-light-subtle" autocomplete="new-password" />
+                    <div class="form-text">At least 6 characters, with an uppercase letter, a lowercase letter, a number, and a symbol (like ! or #).</div>
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="ConfirmPassword" class="form-label fw-bold small"></label>
+                    <input asp-for="ConfirmPassword" class="form-control bg-light-subtle" autocomplete="new-password" />
+                    <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                </div>
+
+                <button type="submit" class="lagoon-btn-primary w-100 py-2">Create account &rarr;</button>
+            </form>
+
+            <p class="mt-4 mb-3 text-center small text-muted">
+                Already have an account?
+                <a asp-controller="Account" asp-action="Login" class="fw-bold text-decoration-none" style="color: var(--portal);">Log in</a>
+            </p>
+
+            <a asp-controller="VendorApplication" asp-action="Apply" class="portal-vendor-link">
+                <span class="portal-icon-box portal-icon-sand">&#127978;</span>
+                <span class="flex-grow-1 small">
+                    Own a food stall inside the Lagoon?
+                    <strong class="d-block" style="color: var(--portal);">Submit a Vendor Application</strong>
+                </span>
+                <span class="fw-bold" style="color: var(--portal);">&nearr;</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <aside class="portal-teal-panel h-100 d-flex flex-column justify-content-between">
+            <div>
+                <span class="portal-eyebrow-light">The LAGOON experience</span>
+                <h2 class="mt-4 fw-bold display-6" style="line-height: 1.12; letter-spacing: -0.03em; color: #fff;">
+                    Make the most of<br />
+                    <em style="font-family: 'Playfair Display', Georgia, serif; color: var(--sand); font-weight: 600;">campus life.</em>
+                </h2>
+                <p class="mt-3 small" style="color: var(--mint); max-width: 22rem;">
+                    Good food, a faster pickup, and more time to see what&rsquo;s happening around the Lagoon.
+                </p>
             </div>
 
-            <div class="mb-3">
-                <label asp-for="Password" class="form-label"></label>
-                <input asp-for="Password" class="form-control" autocomplete="new-password" />
-                <div class="form-text">At least 6 characters, with an uppercase letter, a lowercase letter, a number, and a symbol (like ! or #).</div>
-                <span asp-validation-for="Password" class="text-danger small"></span>
+            <div class="d-flex flex-column gap-3 my-4" style="position: relative; z-index: 1;">
+                <div class="d-flex align-items-center gap-3 rounded-4 p-3" style="background: rgba(10, 74, 67, 0.85); border: 1px solid rgba(255,255,255,0.2);">
+                    <span class="portal-icon-box portal-icon-mint">&#128717;</span>
+                    <div>
+                        <div class="fw-bold small text-white">Skip Peak-Hour Lines</div>
+                        <div class="small" style="color: var(--mint);">Pre-order your favorites, then pick up at the stall.</div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-3 rounded-4 p-3" style="background: rgba(10, 74, 67, 0.85); border: 1px solid rgba(255,255,255,0.2);">
+                    <span class="portal-icon-box portal-icon-sand">&#9200;</span>
+                    <div>
+                        <div class="fw-bold small text-white">Real-Time Order Tracking</div>
+                        <div class="small" style="color: var(--mint);">Know when your food is ready for pickup.</div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-3 rounded-4 p-3" style="background: rgba(10, 74, 67, 0.85); border: 1px solid rgba(255,255,255,0.2);">
+                    <span class="portal-icon-box portal-icon-lime">&#128197;</span>
+                    <div>
+                        <div class="fw-bold small text-white">Campus Events &amp; Latag Calendar</div>
+                        <div class="small" style="color: var(--mint);">Find approved events and booths around campus.</div>
+                    </div>
+                </div>
             </div>
 
-            <div class="mb-4">
-                <label asp-for="ConfirmPassword" class="form-label"></label>
-                <input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" />
-                <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+            <div class="pt-3 small fw-semibold" style="border-top: 1px solid rgba(255,255,255,0.2); color: var(--mint);">
+                PUP Main Campus &middot; Sta. Mesa, Manila
             </div>
-
-            <button type="submit" class="btn btn-primary w-100">Register</button>
-        </form>
+        </aside>
     </div>
 </div>
 

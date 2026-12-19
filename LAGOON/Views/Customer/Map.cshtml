@@ -2,48 +2,97 @@
     ViewData["Title"] = "PUP Lagoon Map";
 }
 
-<div class="container py-4" style="max-width: 1000px;">
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <div>
-            <h2 class="fw-bold mb-1">PUP A. Mabini Campus &amp; Lagoon Map</h2>
-            <p class="text-muted mb-0">
-                Use this reference map to locate the PUP Lagoon, Amphitheater, and nearby campus landmarks.
-            </p>
-        </div>
-        <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#lagoonMapModal">
-            View Larger Map
-        </button>
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+    <div>
+        <span class="portal-eyebrow">Campus Navigation</span>
+        <h1 class="portal-title mt-3 mb-1">Lagoon <em>Map</em></h1>
+        <p class="text-muted mb-0">Static reference map to locate the PUP Lagoon, Amphitheater, and nearby campus landmarks.</p>
     </div>
+    <button type="button" class="lagoon-btn-primary" data-bs-toggle="modal" data-bs-target="#lagoonMapModal">
+        View Larger Map
+    </button>
+</div>
 
-    <div class="card border-0 shadow-sm">
-        <div class="card-body p-3 p-md-4">
-            <figure class="mb-0 text-center">
+<div class="row g-4 align-items-start">
+    <div class="col-lg-8">
+        <figure class="portal-card p-3 p-md-4 mb-0">
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="portal-icon-box portal-icon-mint">&#128506;</span>
+                    <div>
+                        <h2 class="h6 fw-bold mb-0">PUP A. Mabini Campus &amp; Lagoon</h2>
+                        <div class="small text-muted">Sta. Mesa, Manila</div>
+                    </div>
+                </div>
+                <span class="portal-badge portal-badge-neutral">Reference only</span>
+            </div>
+
+            <div class="rounded-4 overflow-hidden border" style="border-color: var(--line) !important;">
                 <img src="~/images/pup-lagoon-map.jpeg"
                      alt="PUP A. Mabini Campus Map highlighting the PUP Lagoon near Ninoy Aquino Library, Charlie del Rosario Hall, and Amphitheater"
-                     class="img-fluid rounded border w-100"
+                     class="img-fluid w-100"
                      style="cursor: zoom-in;"
                      data-bs-toggle="modal"
                      data-bs-target="#lagoonMapModal" />
-                <figcaption class="text-muted small mt-2 text-start">
-                    Source: PUP Political Science Society (PUP A. Mabini Campus Map).
-                </figcaption>
-            </figure>
-        </div>
+            </div>
+
+            <figcaption class="text-muted small mt-3 d-flex flex-wrap justify-content-between gap-2">
+                <span>Source: PUP Political Science Society (PUP A. Mabini Campus Map).</span>
+                <span>Click image to enlarge</span>
+            </figcaption>
+        </figure>
+    </div>
+
+    <div class="col-lg-4 d-flex flex-column gap-4">
+        <section class="portal-card p-4">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="portal-icon-box portal-icon-sand">&#128205;</span>
+                <h2 class="h6 fw-bold mb-0">Key Landmarks</h2>
+            </div>
+            <ul class="list-unstyled small text-muted mb-0 d-flex flex-column gap-2">
+                <li class="d-flex align-items-center gap-2">
+                    <span class="portal-badge portal-badge-green">Food</span>
+                    <span>PUP Lagoon Food Stalls</span>
+                </li>
+                <li class="d-flex align-items-center gap-2">
+                    <span class="portal-badge portal-badge-sand">Events</span>
+                    <span>Amphitheater &amp; Latag Grounds</span>
+                </li>
+                <li class="d-flex align-items-center gap-2">
+                    <span class="portal-badge portal-badge-neutral">Nearby</span>
+                    <span>Ninoy Aquino Library &amp; Charlie del Rosario Hall</span>
+                </li>
+            </ul>
+        </section>
+
+        <section class="portal-card p-4">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="portal-icon-box portal-icon-mint">&#127978;</span>
+                <div>
+                    <h2 class="h6 fw-bold mb-0">Ready to order?</h2>
+                    <div class="small text-muted">Check which stalls are open</div>
+                </div>
+            </div>
+            <div class="d-flex flex-column gap-2">
+                <a asp-controller="Customer" asp-action="Stalls" class="lagoon-btn-primary w-100">Browse Food Stalls &rarr;</a>
+                <a asp-controller="Activity" asp-action="Approved" class="lagoon-btn-outline w-100">View Activities &amp; Latags</a>
+            </div>
+        </section>
     </div>
 </div>
 
 <!-- Full-Size Zoom Modal -->
 <div class="modal fade" id="lagoonMapModal" tabindex="-1" aria-labelledby="lagoonMapModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header">
+        <div class="modal-content rounded-4 border-0">
+            <div class="modal-header px-4">
                 <h5 class="modal-title fw-bold" id="lagoonMapModalLabel">PUP A. Mabini Campus Reference Map</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body text-center p-2">
+            <div class="modal-body text-center p-3">
                 <img src="~/images/pup-lagoon-map.jpeg"
                      alt="PUP A. Mabini Campus Map highlighting the PUP Lagoon"
-                     class="img-fluid rounded" />
+                     class="img-fluid rounded-3" />
                 <div class="text-muted small mt-2">
                     Source: PUP Political Science Society (PUP A. Mabini Campus Map).
                 </div>

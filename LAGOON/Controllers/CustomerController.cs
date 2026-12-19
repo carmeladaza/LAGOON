@@ -232,9 +232,9 @@ namespace LAGOON.Controllers
 
             var activeStatuses = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
             {
-                "Pending",
-                "Preparing",
-                "Ready for Pickup"
+                AppConstants.OrderStatus.Pending,
+                AppConstants.OrderStatus.Preparing,
+                AppConstants.OrderStatus.Ready
             };
 
             var viewModel = new CustomerOrderHistoryViewModel
@@ -245,6 +245,100 @@ namespace LAGOON.Controllers
             };
 
             return View(viewModel);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> OrderDetails(string referenceNumber)
+        {
+            if (string.IsNullOrWhiteSpace(referenceNumber))
+            {
+                return RedirectToAction(nameof(Orders));
+            }
+
+            var customerId = GetCurrentCustomerId();
+
+            var order = await _context.Orders
+                .AsNoTracking()
+                .Include(o => o.OrderItems)
+                .FirstOrDefaultAsync(o =>
+                    o.ReferenceNumber == referenceNumber &&
+                    o.CustomerId == customerId);
+
+            if (order == null)
+            {
+                return NotFound();
+            }
+
+            return View(order);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> OrderStatus(string referenceNumber)
+        {
+            if (string.IsNullOrWhiteSpace(referenceNumber))
+            {
+                return BadRequest(new { message = "Reference number is required." });
+            }
+
+            var customerId = GetCurrentCustomerId();
+
+            var orderStatus = await _context.Orders
+                .AsNoTracking()
+                .Where(o => o.ReferenceNumber == referenceNumber && o.CustomerId == customerId)
+                .Select(o => o.Status)
+                .FirstOrDefaultAsync();
+
+            if (orderStatus == null)
+            {
+                return NotFound();
+            }
+
+            var terminalStatuses = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                AppConstants.OrderStatus.Completed,
+                AppConstants.OrderStatus.Rejected,
+                AppConstants.OrderStatus.Cancelled
+            };
+
+            return Json(new
+            {
+                status = orderStatus,
+                isTerminal = terminalStatuses.Contains(orderStatus)
+            });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CancelOrder(string referenceNumber)
+        {
+            if (string.IsNullOrWhiteSpace(referenceNumber))
+            {
+                return RedirectToAction(nameof(Orders));
+            }
+
+            var customerId = GetCurrentCustomerId();
+
+            var order = await _context.Orders
+                .FirstOrDefaultAsync(o =>
+                    o.ReferenceNumber == referenceNumber &&
+                    o.CustomerId == customerId);
+
+            if (order == null)
+            {
+                return NotFound();
+            }
+
+            if (!string.Equals(order.Status, AppConstants.OrderStatus.Pending, StringComparison.OrdinalIgnoreCase))
+            {
+                TempData["ErrorMessage"] = $"This order can no longer be cancelled because its status is already \"{order.Status}\".";
+                return RedirectToAction(nameof(OrderDetails), new { referenceNumber = order.ReferenceNumber });
+            }
+
+            order.Status = AppConstants.OrderStatus.Cancelled;
+            await _context.SaveChangesAsync();
+
+            TempData["SuccessMessage"] = "Your pre-order has been cancelled.";
+            return RedirectToAction(nameof(OrderDetails), new { referenceNumber = order.ReferenceNumber });
         }
 
         private string GetCurrentCustomerId()
