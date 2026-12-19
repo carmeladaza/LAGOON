@@ -18,9 +18,16 @@ namespace LAGOON.Controllers
             _context = context;
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            return View();
+            var featuredStalls = await _context.Stalls
+                .AsNoTracking()
+                .OrderByDescending(s => s.IsOpen)
+                .ThenBy(s => s.Name)
+                .Take(3)
+                .ToListAsync();
+
+            return View(featuredStalls);
         }
 
         // GET: /Customer/Stalls
